@@ -1,5 +1,4 @@
 import { useParams } from 'react-router-dom'
-import { EventCoordinatorsCard } from '../components/event/EventCoordinatorsCard.jsx'
 import { EventEvaluationCard } from '../components/event/EventEvaluationCard.jsx'
 import { EventGuidelinesCard } from '../components/event/EventGuidelinesCard.jsx'
 import { EventHeroBanner } from '../components/event/EventHeroBanner.jsx'
@@ -50,16 +49,12 @@ export function EventDetailPage() {
       activeSection={activeSection}
       backTo={backTo}
     >
-      <div className="max-w-7xl mx-auto px-gutter-lg py-section-sm flex flex-col gap-gutter-xl">
+      <div className="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-lg sm:py-section-sm flex flex-col gap-gutter-lg sm:gap-gutter-xl">
         <EventHeroBanner event={event} />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg sm:gap-gutter-xl items-start">
           <EventGuidelinesCard event={event} />
-
-          <div className="lg:col-span-5 flex flex-col gap-gutter-lg">
-            <EventEvaluationCard event={event} />
-            <EventCoordinatorsCard coordinators={event.coordinators} />
-          </div>
+          <EventEvaluationCard event={event} />
         </div>
       </div>
     </PageLayout>

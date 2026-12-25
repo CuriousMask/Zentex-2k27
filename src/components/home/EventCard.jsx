@@ -1,88 +1,75 @@
 import { Link } from 'react-router-dom'
+import adFusionImg from '../../assets/images/events/ad-fusion.jpg'
+import campusClashImg from '../../assets/images/events/campus-clash.jpg'
+import codecraftImg from '../../assets/images/events/codecraft.jpg'
+import digitalEscapeRoomImg from '../../assets/images/events/digital-escape-room.jpg'
+import idea2webImg from '../../assets/images/events/idea2web.jpg'
+import memoryBlitzImg from '../../assets/images/events/memory-blitz.jpg'
+import newsnovaImg from '../../assets/images/events/newsnova.jpg'
+import pixelBloomImg from '../../assets/images/events/pixel-bloom.jpg'
 import { Icon } from '../ui/Icon.jsx'
 
-const SURFACE_CLASSES = {
-  gradient:
-    'bg-gradient-to-br from-primary/35 via-surface-container to-surface-container border-secondary/40 hover:border-secondary',
-  'primary-border':
-    'bg-surface-container border-primary/50 hover:border-secondary',
-  'surface-low':
-    'bg-surface-container-low border-outline-variant hover:border-secondary',
-  'top-bar':
-    'bg-surface-container border-outline-variant hover:border-secondary relative overflow-hidden',
-  nontech:
-    'bg-surface-container border-outline-variant hover:border-tertiary',
-  'nontech-cyan':
-    'bg-surface-container border-outline-variant hover:border-secondary',
+const EVENT_CARD_IMAGES = {
+  idea2web: idea2webImg,
+  codecraft: codecraftImg,
+  'digital-escape-room': digitalEscapeRoomImg,
+  newsnova: newsnovaImg,
+  'pixel-bloom': pixelBloomImg,
+  'ad-fusion': adFusionImg,
+  'memory-blitz': memoryBlitzImg,
+  'campus-clash': campusClashImg,
 }
 
-export function EventCard({ event, variant = 'surface-low', compact = false }) {
-  const spanClass =
-    event.homeSpan === 7
-      ? 'md:col-span-7'
-      : event.homeSpan === 5
-        ? 'md:col-span-5'
-        : ''
-
-  const padClass = compact ? 'p-gutter-lg' : 'p-gutter-xl'
-  const titleClass = compact ? 'text-title-lg' : 'text-headline-md'
-  const iconSizeClass = compact ? 'text-title-lg' : 'text-headline-md'
+export function EventCard({ event, sequenceNumber }) {
+  const bgImage = EVENT_CARD_IMAGES[event.slug]
   const isViolet = event.accent === 'violet'
-  const badgeTextClass = isViolet ? 'text-on-tertiary-container' : 'text-secondary'
-  const iconColorClass = isViolet ? 'text-on-tertiary-container' : 'text-secondary'
-
-  const footerMeta =
-    event.category === 'technical'
-      ? `${event.participationLabel} • ${event.duration} • ${event.venue} • ${event.feeLabel}`
-      : `${event.duration} • ${event.venue} • ${event.feeLabel}`
+  const borderClass = isViolet
+    ? 'border-outline-variant hover:border-tertiary'
+    : 'border-outline-variant hover:border-secondary'
+  const numberClass = isViolet ? 'text-on-tertiary-container' : 'text-secondary'
 
   return (
     <article
-      className={`${spanClass} flex flex-col justify-between gap-gutter-lg ${padClass} rounded-xl border hover:-translate-y-1 transition-transform duration-card-hover ease-card-hover ${
-        SURFACE_CLASSES[variant] ?? SURFACE_CLASSES['surface-low']
-      }`.trim()}
+      className={`relative overflow-hidden flex flex-col justify-between gap-gutter-sm sm:gap-gutter-md p-gutter-md sm:p-gutter-lg rounded-xl bg-surface-container border ${borderClass} hover:-translate-y-1 transition-transform duration-card-hover ease-card-hover`}
     >
-      {variant === 'top-bar' && (
-        <div className="h-1 w-full bg-gradient-to-r from-primary to-secondary absolute top-0 left-0" />
+      {bgImage && (
+        <>
+          <img
+            src={bgImage}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-25"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-surface-container via-surface-container/85 to-surface-container/65"
+          />
+        </>
       )}
 
-      <div className="flex flex-col gap-gutter-md">
-        <div className="flex items-center justify-between gap-gutter-sm">
-          {compact ? (
-            <span className={`font-mono text-label-sm ${badgeTextClass} uppercase`}>
-              {event.code} • {event.feeLabel}
-            </span>
-          ) : (
-            <span className="font-mono text-label-sm text-secondary uppercase px-gutter-md py-gutter-xs rounded-full bg-secondary-container border border-secondary/30">
-              {event.code} • {event.feeLabel}
-            </span>
-          )}
-          <Icon name={event.icon} className={`${iconColorClass} ${iconSizeClass}`} />
-        </div>
+      <div className="relative z-10 flex flex-col gap-gutter-xs sm:gap-gutter-sm">
+        <span
+          className={`font-mono text-label-sm ${numberClass} uppercase tabular-nums`}
+        >
+          {sequenceNumber}
+        </span>
 
-        <h3 className={`font-headline ${titleClass} text-on-surface`}>
+        <h3 className="font-headline text-title-md sm:text-title-lg text-on-surface leading-snug">
           {event.name}
         </h3>
 
-        <p className="font-body text-body-md text-on-surface-variant max-w-prose">
+        <p className="font-body text-body-sm sm:text-body-md text-on-surface-variant line-clamp-2">
           {event.cardSummary}
-        </p>
-
-        <p className="font-mono text-label-sm text-on-surface-variant">
-          Eligible: {event.eligibleDepartmentsLabel} ({event.eligibleYearLabel})
         </p>
       </div>
 
-      <footer className="pt-gutter-md border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
-        <span className="font-mono text-label-sm text-soft-sky uppercase">
-          {footerMeta}
-        </span>
+      <footer className="relative z-10 pt-gutter-sm border-t border-outline-variant">
         <Link
           to={`/events/${event.slug}`}
-          className="inline-flex items-center gap-gutter-xs font-label text-label-lg text-secondary hover:text-on-surface transition-colors duration-state-change shrink-0"
+          className="inline-flex items-center gap-gutter-xs font-label text-body-sm sm:text-label-lg text-secondary hover:text-on-surface transition-colors duration-state-change"
         >
           <span>Explore Details</span>
-          <Icon name="arrow_forward" className="text-title-md" />
+          <Icon name="arrow_forward" className="text-body-md sm:text-title-md" />
         </Link>
       </footer>
     </article>

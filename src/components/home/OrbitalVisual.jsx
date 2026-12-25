@@ -2,12 +2,14 @@ import heroPlanetImg from '../../assets/images/hero-planet.png'
 
 export function OrbitalVisual() {
   return (
-    <div className="lg:col-span-5 flex items-center justify-center relative">
-      <div className="relative w-full max-w-md aspect-square flex items-center justify-center animate-float">
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 flex items-center justify-center lg:justify-end lg:pr-12 z-0 overflow-hidden"
+    >
+      <div className="relative w-72 sm:w-96 lg:w-[440px] aspect-square flex items-center justify-center animate-float opacity-40 sm:opacity-55 lg:opacity-85">
         <svg
           viewBox="0 0 420 420"
           className="absolute inset-0 w-full h-full pointer-events-none"
-          aria-hidden="true"
         >
           <defs>
             <linearGradient id="blue-horizon" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -59,14 +61,17 @@ export function OrbitalVisual() {
           />
         </svg>
 
-        <div className="w-64 h-64 md:w-80 md:h-80 rounded-full overflow-hidden border border-secondary/40 bg-surface-container relative z-10">
+        <div className="w-52 h-52 sm:w-72 sm:h-72 lg:w-80 lg:h-80 rounded-full overflow-hidden border border-secondary/40 bg-surface-container relative z-10">
           <img
             src={heroPlanetImg}
-            alt="Futuristic 3D digital planet with Persian Blue and Aqua Blue orbital rings"
+            alt=""
             className="w-full h-full object-cover"
           />
         </div>
       </div>
+
+      {/* Subtle contrast scrim so hero typography stays sharp over the planet */}
+      <div className="absolute inset-0 bg-gradient-to-r from-surface/90 via-surface/65 to-surface/20 lg:via-surface/50 lg:to-transparent" />
     </div>
   )
 }

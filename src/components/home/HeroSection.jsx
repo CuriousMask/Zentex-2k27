@@ -15,8 +15,10 @@ export function HeroSection({ onRegisterClick }) {
       <AmbientGlow color="secondary" className="top-12 right-0 w-96 h-96" />
       <AmbientGlow color="tertiary" className="bottom-0 left-1/3 w-80 h-80" />
 
-      <div className="max-w-7xl mx-auto px-gutter-lg py-section-sm lg:py-section-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center relative z-10">
-        <div className="lg:col-span-7 flex flex-col items-start gap-gutter-lg">
+      <OrbitalVisual />
+
+      <div className="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-xl sm:py-section-sm lg:py-section-lg relative z-10">
+        <div className="max-w-2xl flex flex-col items-start gap-gutter-lg">
           <div className="flex flex-wrap items-center gap-gutter-sm">
             <Badge variant="status" dot className="tabular-nums">
               {SITE_CONFIG.dateFull}
@@ -61,7 +63,7 @@ export function HeroSection({ onRegisterClick }) {
             </Button>
           </div>
 
-          <div className="grid grid-cols-3 gap-gutter-lg pt-gutter-lg border-t border-outline-variant w-full max-w-lg">
+          <div className="grid grid-cols-3 gap-gutter-sm sm:gap-gutter-lg pt-gutter-md sm:pt-gutter-lg border-t border-outline-variant w-full max-w-lg">
             <div className="flex flex-col gap-gutter-xs">
               <span className="font-display text-headline-md text-secondary tabular-nums">
                 04
@@ -88,8 +90,6 @@ export function HeroSection({ onRegisterClick }) {
             </div>
           </div>
         </div>
-
-        <OrbitalVisual />
       </div>
     </section>
   )

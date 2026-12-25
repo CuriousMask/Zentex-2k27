@@ -16,12 +16,12 @@ export function FunEventsSection() {
   return (
     <section
       id="fun-events"
-      className="relative overflow-hidden py-section-sm lg:py-section-lg bg-gradient-to-b from-surface via-primary/15 to-surface border-b border-outline-variant"
+      className="relative overflow-hidden py-gutter-xl sm:py-section-sm lg:py-section-lg bg-gradient-to-b from-surface via-primary/15 to-surface border-b border-outline-variant"
     >
       <AmbientGlow color="primary" className="-top-24 -left-24 w-80 h-80" />
       <AmbientGlow color="secondary" className="-bottom-24 -right-24 w-80 h-80" />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-xl">
+      <div className="relative z-10 max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg flex flex-col gap-gutter-lg sm:gap-gutter-xl">
         <div className="flex flex-col items-center text-center gap-gutter-sm">
           <span className="font-mono text-label-sm text-secondary uppercase tracking-wider">
             UNLEASH YOUR FUN SIDE!
