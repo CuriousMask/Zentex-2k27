@@ -13,12 +13,12 @@ export function OrbitalVisual() {
         >
           <defs>
             <linearGradient id="blue-horizon" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#1C39BB" />
-              <stop offset="100%" stopColor="#00D9FF" />
+              <stop offset="0%" stopColor="#7D25C8" />
+              <stop offset="100%" stopColor="#B25BE4" />
             </linearGradient>
             <linearGradient id="cosmic-fusion" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#8B5CF6" />
-              <stop offset="100%" stopColor="#00D9FF" />
+              <stop offset="0%" stopColor="#CE9DE4" />
+              <stop offset="100%" stopColor="#C4C5D2" />
             </linearGradient>
           </defs>
           <g className="animate-orbit-slow">
@@ -34,7 +34,7 @@ export function OrbitalVisual() {
               strokeDasharray="8 6"
               opacity="0.8"
             />
-            <circle cx="388" cy="148" r="5" fill="#00D9FF" />
+            <circle cx="388" cy="148" r="5" fill="#B25BE4" />
           </g>
           <g className="animate-orbit-reverse">
             <ellipse
@@ -48,14 +48,14 @@ export function OrbitalVisual() {
               strokeWidth="1.25"
               opacity="0.7"
             />
-            <circle cx="62" cy="128" r="4" fill="#8B5CF6" />
+            <circle cx="62" cy="128" r="4" fill="#CE9DE4" />
           </g>
           <circle
             cx="210"
             cy="210"
             r="154"
             fill="none"
-            stroke="#1C39BB"
+            stroke="#561F98"
             strokeWidth="1"
             opacity="0.45"
           />

@@ -3,45 +3,45 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Brand & Semantic Colors (Stitch Design System) */
-  --color-persian-blue: #1C39BB;
-  --color-aqua-blue: #00D9FF;
-  --color-deep-navy: #0B0816;
-  --color-ice-white: #F5FAFF;
-  --color-soft-sky: #B9EFFF;
-  --color-electric-violet: #A855F7;
-  --color-neutral-charcoal: #191430;
+  /* Official ZENTEX Logo-Derived Color Palette */
+  --color-persian-blue: #7D25C8;
+  --color-aqua-blue: #B25BE4;
+  --color-deep-navy: #0A041B;
+  --color-ice-white: #F1ECF8;
+  --color-soft-sky: #CE9DE4;
+  --color-electric-violet: #B25BE4;
+  --color-neutral-charcoal: #3D2D5B;
 
-  --color-primary: #1C39BB;
-  --color-on-primary: #FFFFFF;
-  --color-primary-container: #001F8F;
-  --color-on-primary-container: #DEE0FF;
+  --color-primary: #7D25C8;
+  --color-on-primary: #F1ECF8;
+  --color-primary-container: #561F98;
+  --color-on-primary-container: #F1ECF8;
 
-  --color-secondary: #00D9FF;
-  --color-on-secondary: #001F26;
-  --color-secondary-container: #003641;
-  --color-on-secondary-container: #AEECFF;
+  --color-secondary: #B25BE4;
+  --color-on-secondary: #0A041B;
+  --color-secondary-container: #3F127A;
+  --color-on-secondary-container: #CE9DE4;
 
-  --color-tertiary: #A855F7;
-  --color-on-tertiary: #0B0816;
-  --color-tertiary-container: #301060;
-  --color-on-tertiary-container: #E9DDFF;
+  --color-tertiary: #C4C5D2;
+  --color-on-tertiary: #0A041B;
+  --color-tertiary-container: #561F98;
+  --color-on-tertiary-container: #F1ECF8;
 
-  --color-surface: #0B0816;
-  --color-surface-container-low: #120D22;
-  --color-surface-container: #191430;
-  --color-surface-container-high: #231C42;
+  --color-surface: #0A041B;
+  --color-surface-container-low: #160C2E;
+  --color-surface-container: #241740;
+  --color-surface-container-high: #3D2D5B;
 
-  --color-on-surface: #F5FAFF;
-  --color-on-surface-variant: #B9EFFF;
+  --color-on-surface: #F1ECF8;
+  --color-on-surface-variant: #C4C5D2;
 
-  --color-outline: #4A3E63;
-  --color-outline-variant: #31264A;
+  --color-outline: #918CA8;
+  --color-outline-variant: #3F127A;
 
   --color-error: #FF5449;
   --color-on-error: #410002;
-  --color-success: #00D9FF;
-  --color-on-success: #001F26;
+  --color-success: #B25BE4;
+  --color-on-success: #0A041B;
 
   /* Border Radii */
   --radius-sm: 6px;
@@ -222,15 +222,15 @@
 /* Signature ZENTEX Gradients */
 @layer utilities {
   .bg-gradient-blue-horizon {
-    background-image: linear-gradient(90deg, #1C39BB 0%, #00D9FF 100%);
+    background-image: linear-gradient(90deg, #7D25C8 0%, #B25BE4 100%);
   }
 
   .bg-gradient-deep-future {
-    background-image: linear-gradient(180deg, #0B0816 0%, #1C39BB 100%);
+    background-image: linear-gradient(180deg, #0A041B 0%, #561F98 100%);
   }
 
   .bg-gradient-cosmic-fusion {
-    background-image: linear-gradient(90deg, #A855F7 0%, #00D9FF 100%);
+    background-image: linear-gradient(90deg, #B25BE4 0%, #CE9DE4 100%);
   }
 
   .text-balance {
