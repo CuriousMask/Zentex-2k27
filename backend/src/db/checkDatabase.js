@@ -18,7 +18,7 @@ const REQUIRED_CONSTRAINTS = {
   students: 5,
   events: 6,
   registrations: 3,
-  registration_events: 3,
+  registration_events: 4,
   registration_members: 3,
   admin_users: 6,
   admin_sessions: 4,

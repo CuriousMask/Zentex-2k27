@@ -227,6 +227,9 @@ test('admin router exposes only the four auth endpoints and no signup route', ()
   routes.sort()
   assert.deepEqual(routes, [
     'GET /auth/me',
+    'GET /registrations',
+    'GET /registrations/:id',
+    'PATCH /registrations/:id/status',
     'POST /auth/login',
     'POST /auth/logout',
     'POST /auth/refresh',

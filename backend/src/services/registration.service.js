@@ -182,8 +182,8 @@ export async function createRegistration(payload, { poolProvider = {} } = {}) {
       await client.query(
         `INSERT INTO registration_events
            (registration_id, event_id, leader_register_number, fee_amount,
-            fee_label, participation_label, registration_status)
-         VALUES ($1, $2, $3, $4, $5, $6, 'pending')`,
+            fee_label, participation_label, team_name, registration_status)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, 'pending')`,
         [
           registrationId,
           event.id,
@@ -191,6 +191,7 @@ export async function createRegistration(payload, { poolProvider = {} } = {}) {
           event.feeAmount,
           event.feeLabel,
           event.participationLabel,
+          request.team?.teamName ?? null,
         ],
       )
 

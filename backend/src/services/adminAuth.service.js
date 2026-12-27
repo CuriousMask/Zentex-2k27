@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken'
 import crypto from 'node:crypto'
 import { getPool, query } from '../db/pool.js'
 import { HttpError } from '../utils/httpError.js'
+import { writeAudit } from './audit.service.js'
 
 /**
  * Admin authentication core (Phase 4B).
@@ -106,18 +107,17 @@ async function insertSession(client, adminId) {
   return { sessionId: result.rows[0].id, refreshToken, expiresAt }
 }
 
-async function writeAudit(
-  client,
-  { adminId, action, entityType = 'admin', entityId = null, details = {}, ip = null },
-) {
-  await client.query(
-    `INSERT INTO admin_audit_logs (admin_id, action, entity_type, entity_id, details, ip_address)
-     VALUES ($1, $2, $3, $4, $5::jsonb, $6)`,
-    [adminId, action, entityType, entityId, JSON.stringify(details), ip],
-  )
+async function writeAuditLocal(client, payload) {
+  return writeAudit(client, payload)
 }
 
-async function withTransaction(handler) {
+function mapAuthDbError(error) {
+  if (error instanceof HttpError) return error
+  console.error(`[admin-auth] database error code=${error?.code ?? 'unknown'}`)
+  return new HttpError(503, 'Admin authentication is temporarily unavailable.')
+}
+
+async function withTransaction(handler, { sanitize = true } = {}) {
   const pool = getPool()
   const client = await pool.connect()
   try {
@@ -131,7 +131,7 @@ async function withTransaction(handler) {
     } catch {
       // connection already broken
     }
-    throw error
+    throw sanitize ? mapAuthDbError(error) : error
   } finally {
     client.release()
   }
@@ -196,7 +196,7 @@ export async function loginAdmin({ identifier, password, ip = null }) {
           WHERE id = $1`,
         [admin.id, shouldLock, nextCount, String(lockoutMinutes())],
       )
-      await writeAudit(client, {
+      await writeAuditLocal(client, {
         adminId: admin.id,
         action: shouldLock ? 'admin.locked' : 'admin.login_failed',
         entityId: String(admin.id),
@@ -228,7 +228,7 @@ export async function loginAdmin({ identifier, password, ip = null }) {
       role: admin.role,
     })
 
-    await writeAudit(client, {
+    await writeAuditLocal(client, {
       adminId: admin.id,
       action: 'admin.login',
       entityId: String(admin.id),
@@ -282,7 +282,7 @@ export async function refreshAdminSession({ refreshToken, ip = null }) {
           `UPDATE admin_sessions SET revoked_at = now(), updated_at = now() WHERE id = $1`,
           [existing.id],
         )
-        await writeAudit(client, {
+        await writeAuditLocal(client, {
           adminId: existing.admin_id,
           action: 'admin.session_revoked',
           entityId: String(existing.id),
@@ -307,7 +307,7 @@ export async function refreshAdminSession({ refreshToken, ip = null }) {
       role: existing.role,
     })
 
-    await writeAudit(client, {
+    await writeAuditLocal(client, {
       adminId: existing.admin_id,
       action: 'admin.session_refreshed',
       entityId: String(session.sessionId),
@@ -349,7 +349,7 @@ export async function logoutAdmin({ refreshToken, ip = null }) {
       `UPDATE admin_sessions SET revoked_at = now(), updated_at = now() WHERE id = $1`,
       [existing.id],
     )
-    await writeAudit(client, {
+    await writeAuditLocal(client, {
       adminId: existing.admin_id,
       action: 'admin.logout',
       entityId: String(existing.id),
@@ -445,7 +445,7 @@ export async function createSuperAdmin({ username, email, password }) {
     )
 
     const admin = result.rows[0]
-    await writeAudit(client, {
+    await writeAuditLocal(client, {
       adminId: admin.id,
       action: 'admin.created',
       entityType: 'admin_user',

@@ -5,7 +5,13 @@ import {
   adminProfileController,
   adminRefreshController,
 } from '../controllers/adminAuth.controller.js'
+import {
+  adminListRegistrationsController,
+  adminRegistrationDetailController,
+  adminRegistrationStatusController,
+} from '../controllers/adminRegistrations.controller.js'
 import { requireAdminAuth } from '../middleware/authenticate.js'
+import { authorize } from '../middleware/authorize.js'
 import { createRateLimiter } from '../middleware/rateLimit.js'
 
 /**
@@ -44,5 +50,23 @@ router.post('/auth/refresh', adminRefreshController)
 router.use(requireAdminAuth)
 router.post('/auth/logout', adminLogoutController)
 router.get('/auth/me', adminProfileController)
+
+// Registration management (Phase 4C): all roles may read; only admin and
+// super_admin may verify or reject pending registrations.
+router.get(
+  '/registrations',
+  authorize('super_admin', 'admin', 'viewer'),
+  adminListRegistrationsController,
+)
+router.get(
+  '/registrations/:id',
+  authorize('super_admin', 'admin', 'viewer'),
+  adminRegistrationDetailController,
+)
+router.patch(
+  '/registrations/:id/status',
+  authorize('super_admin', 'admin'),
+  adminRegistrationStatusController,
+)
 
 export default router

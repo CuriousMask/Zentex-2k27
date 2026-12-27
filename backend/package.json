@@ -14,7 +14,7 @@
     "db:verify": "node src/db/verifyConnection.js",
     "db:setup": "npm run db:verify && npm run db:migrate && npm run db:seed && npm run db:check",
     "admin:create-super-admin": "node src/db/scripts/createSuperAdmin.js",
-    "test": "node --test tests/catalog.test.js tests/validation.test.js tests/registration.integration.test.js tests/adminAuth.test.js"
+    "test": "node --test --test-concurrency=1 tests/catalog.test.js tests/validation.test.js tests/registration.integration.test.js tests/adminAuth.test.js tests/adminRegistrations.test.js"
   },
   "dependencies": {
     "argon2": "^0.45.3",

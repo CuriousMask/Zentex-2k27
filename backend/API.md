@@ -179,3 +179,57 @@ Revokes the caller's current refresh session and clears the cookie.
   cross-origin deployment set `ADMIN_REFRESH_COOKIE_SAME_SITE=none` and
   `ADMIN_REFRESH_COOKIE_SECURE=true`; same-site hosting keeps the safe
   `lax` default.
+
+## Admin Registration Management (Phase 4C)
+
+All routes below require `Authorization: Bearer <accessToken>` from Phase 4B.
+Roles: `super_admin`/`admin` may verify or reject; `viewer` is read-only.
+Statuses remain `pending`, `verified`, `rejected`.
+
+### GET /api/zentex-2k27/admin/registrations
+Query parameters (all optional):
+- `status=pending|verified|rejected`
+- `event=<event slug>` (e.g. `campus-clash`) — registrations containing that event
+- `department=<exact department name>`
+- `year=First Year|Second Year|Third Year`
+- `q=<search>` — matches student name or register number (ILIKE)
+- `page=1..` and `pageSize=1..100` (defaults 1 / 20)
+Invalid enums, paging values or oversized queries return `400`.
+```json
+{
+  "status": "ok",
+  "page": 1,
+  "pageSize": 20,
+  "totalCount": 42,
+  "registrations": [
+    {
+      "registrationId": "uuid",
+      "status": "pending",
+      "totalFee": 130,
+      "createdAt": "2026-12-27T10:00:00.000Z",
+      "student": { "name": "...", "registerNumber": "24CS1042", "department": "...", "academicYear": "Second Year" },
+      "events": ["DIGITAL ESCAPE ROOM", "CAMPUS CLASH"],
+      "participantCount": 6
+    }
+  ]
+}
+```
+
+### GET /api/zentex-2k27/admin/registrations/:id
+Returns the complete registration: student contact details, chosen events with
+fee/participation snapshots, stored team names, per-event team rosters (leader,
+members, Campus Clash players with in-game name and UID), verification state
+and timestamps. Unknown ids return `404`; malformed ids return `400`. Password
+hashes, refresh tokens and session data are never included.
+
+### PATCH /api/zentex-2k27/admin/registrations/:id/status
+Body: `{ "action": "verify" | "reject", "note": "optional 1-500 characters" }`
+Allowed only while the registration is `pending`; everything below happens in
+one transaction: `registrations.status/verification_note/verified_by/verified_at`,
+mirrored `registration_events.registration_status` and
+`registration_members.registration_status`, plus an `admin_audit_logs` record
+(`registration.verified` / `registration.rejected` with previous/new status and
+note — never credentials or tokens).
+Responses: `200 {status:"ok", registrationId, status, verifiedAt}`;
+`400` invalid action/id/note; `403` viewer role; `404` unknown id;
+`409` non-pending or concurrent transition attempt; `503` sanitized DB failure.
