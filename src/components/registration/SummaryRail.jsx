@@ -14,7 +14,7 @@ export function SummaryRail({ student, categories, selectedEvents }) {
   const totalFee = selectedEvents.reduce((sum, ev) => sum + (ev.feeAmount || 0), 0)
 
   return (
-    <aside className="lg:col-span-4 p-gutter-xl rounded-xl bg-surface-container border border-outline-variant flex flex-col gap-gutter-lg lg:sticky lg:top-24">
+    <aside className="lg:col-span-4 p-gutter-md sm:p-gutter-xl rounded-xl bg-surface-container border border-outline-variant flex flex-col gap-gutter-md sm:gap-gutter-lg lg:sticky lg:top-24">
       <div className="flex items-center justify-between pb-gutter-md border-b border-outline-variant">
         <h3 className="font-headline text-title-lg text-on-surface">
           Registration Summary

@@ -10,7 +10,7 @@ export function StepTabs({ currentStep, onSelectStep }) {
   return (
     <nav
       aria-label="Registration Steps"
-      className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-sm"
+      className="grid grid-cols-2 min-[480px]:grid-cols-3 lg:grid-cols-5 gap-gutter-sm"
     >
       {STEPS.map((item) => {
         const isActive = item.step === currentStep

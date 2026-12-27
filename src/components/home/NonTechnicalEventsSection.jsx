@@ -23,7 +23,7 @@ export function NonTechnicalEventsSection() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-gutter-sm sm:gap-gutter-lg items-stretch">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-gutter-sm sm:gap-gutter-lg items-stretch">
           {NON_TECHNICAL_EVENTS.map((event, index) => (
             <EventCard
               key={event.id}

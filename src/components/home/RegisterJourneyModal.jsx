@@ -19,7 +19,7 @@ export function RegisterJourneyModal({ open, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-surface/85 backdrop-blur-md flex items-center justify-center p-gutter-lg"
+      className="fixed inset-0 z-50 bg-surface/85 backdrop-blur-md flex items-center justify-center p-gutter-md sm:p-gutter-lg"
       role="dialog"
       aria-modal="true"
       aria-labelledby="register-modal-title"
@@ -27,7 +27,7 @@ export function RegisterJourneyModal({ open, onClose }) {
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className="w-full max-w-xl rounded-xl bg-surface-container border border-secondary/50 p-gutter-xl flex flex-col gap-gutter-lg">
+      <div className="w-full max-w-xl max-h-[85svh] overflow-y-auto rounded-xl bg-surface-container border border-secondary/50 p-gutter-md sm:p-gutter-xl flex flex-col gap-gutter-md sm:gap-gutter-lg">
         <div className="flex items-start justify-between gap-gutter-md">
           <div className="flex flex-col gap-gutter-xs">
             <span className="font-mono text-label-sm text-secondary uppercase">

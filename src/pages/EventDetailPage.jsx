@@ -1,4 +1,5 @@
 import { useParams } from 'react-router-dom'
+import { EventCoordinatorsCard } from '../components/event/EventCoordinatorsCard.jsx'
 import { EventEvaluationCard } from '../components/event/EventEvaluationCard.jsx'
 import { EventGuidelinesCard } from '../components/event/EventGuidelinesCard.jsx'
 import { EventHeroBanner } from '../components/event/EventHeroBanner.jsx'
@@ -53,9 +54,14 @@ export function EventDetailPage() {
         <EventHeroBanner event={event} />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg sm:gap-gutter-xl items-start">
-          <EventGuidelinesCard event={event} />
-          <EventEvaluationCard event={event} />
+          <EventGuidelinesCard
+            event={event}
+            fullWidth={event.slug === 'campus-clash'}
+          />
+          {event.slug !== 'campus-clash' && <EventEvaluationCard event={event} />}
         </div>
+
+        <EventCoordinatorsCard coordinators={event.coordinators} />
       </div>
     </PageLayout>
   )

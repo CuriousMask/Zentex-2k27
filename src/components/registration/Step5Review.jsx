@@ -19,7 +19,7 @@ export function Step5Review({
   const totalFee = selectedEvents.reduce((sum, ev) => sum + (ev.feeAmount || 0), 0)
 
   return (
-    <section className="p-gutter-xl rounded-xl bg-surface-container border border-outline-variant flex flex-col gap-gutter-lg">
+    <section className="p-gutter-md sm:p-gutter-xl rounded-xl bg-surface-container border border-outline-variant flex flex-col gap-gutter-md sm:gap-gutter-lg">
       <div className="flex flex-col gap-gutter-xs">
         <span className="font-mono text-label-sm text-secondary uppercase">
           Step 05 // Review and Confirm
@@ -138,17 +138,32 @@ export function Step5Review({
                     </span>
                   </div>
                   <ul className="flex flex-col gap-gutter-xs">
-                    <li className="font-body text-body-sm text-on-surface">
-                      1. {student.name} ({student.regno}) — Team Leader
-                    </li>
-                    {team.members.slice(1, team.memberCount).map((m, i) => (
-                      <li
-                        key={`${ev.id}-${m.regno}-${i}`}
-                        className="font-body text-body-sm text-on-surface-variant"
-                      >
-                        {i + 2}. {m.name} ({m.regno}) — {m.department}, {m.year}
-                      </li>
-                    ))}
+                    {ev.customTeamForm === 'campus-clash' ? (
+                      (team.players || []).map((p, i) => (
+                        <li
+                          key={`${ev.id}-player-${i}`}
+                          className="font-body text-body-sm text-on-surface-variant"
+                        >
+                          Player {i + 1}: {p.name} • IGN: {p.inGameName} • UID:{' '}
+                          {p.uid}
+                        </li>
+                      ))
+                    ) : (
+                      <>
+                        <li className="font-body text-body-sm text-on-surface">
+                          1. {student.name} ({student.regno}) — Team Leader
+                        </li>
+                        {team.members.slice(1, team.memberCount).map((m, i) => (
+                          <li
+                            key={`${ev.id}-${m.regno}-${i}`}
+                            className="font-body text-body-sm text-on-surface-variant"
+                          >
+                            {i + 2}. {m.name} ({m.regno}) — {m.department},{' '}
+                            {m.year}
+                          </li>
+                        ))}
+                      </>
+                    )}
                   </ul>
                 </div>
               )

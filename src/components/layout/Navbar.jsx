@@ -28,7 +28,7 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-50 bg-surface/85 backdrop-blur-md border-b border-outline-variant">
-      <div className="max-w-7xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+      <div className="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-sm sm:py-gutter-md flex items-center justify-between gap-gutter-sm sm:gap-gutter-md min-w-0">
         <BrandLogo size="md" showDate />
 
         <nav
@@ -61,23 +61,34 @@ export function Navbar({
               <Button
                 variant="primary"
                 onClick={onRegisterClick}
-                className="px-gutter-md sm:px-gutter-lg"
+                className="px-gutter-sm sm:px-gutter-lg"
               >
-                <span className="text-body-sm sm:text-label-lg">Register Now</span>
+                <span className="text-body-sm sm:text-label-lg whitespace-nowrap">
+                  Register Now
+                </span>
               </Button>
             ) : (
               <Button
                 variant="primary"
                 to={SITE_CONFIG.routes.register}
-                className="px-gutter-md sm:px-gutter-lg"
+                className="px-gutter-sm sm:px-gutter-lg"
               >
-                <span className="text-body-sm sm:text-label-lg">Register Now</span>
+                <span className="text-body-sm sm:text-label-lg whitespace-nowrap">
+                  Register Now
+                </span>
               </Button>
             )
           ) : (
-            <Button variant="secondary" to={backTo}>
+            <Button
+              variant="secondary"
+              to={backTo}
+              aria-label="Back to events"
+              className="px-gutter-sm sm:px-gutter-md"
+            >
               <Icon name="arrow_back" className="text-title-md" />
-              <span className="text-label-lg">Back to Events</span>
+              <span className="hidden min-[400px]:inline text-label-lg whitespace-nowrap">
+                Back to Events
+              </span>
             </Button>
           )}
 
@@ -112,7 +123,7 @@ export function Navbar({
                   key={link.hash}
                   to={link.to}
                   onClick={closeMenu}
-                  className={`font-label text-label-lg transition-colors duration-state-change ${
+                  className={`py-gutter-xs font-label text-label-lg transition-colors duration-state-change ${
                     isActive
                       ? 'text-on-surface hover:text-secondary'
                       : 'text-on-surface-variant hover:text-secondary'

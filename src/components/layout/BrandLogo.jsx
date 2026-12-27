@@ -8,8 +8,14 @@ export function BrandLogo({
   linked = true,
   className = '',
 }) {
-  const sizeClass = size === 'sm' ? 'w-8 h-8' : 'w-9 h-9'
-  const titleClass = size === 'sm' ? 'text-title-lg' : 'text-title-md tracking-tight'
+  const sizeClass =
+    size === 'sm'
+      ? 'w-8 h-8'
+      : 'w-8 h-8 min-[400px]:w-9 min-[400px]:h-9'
+  const titleClass =
+    size === 'sm'
+      ? 'text-title-lg whitespace-nowrap'
+      : 'text-body-md min-[400px]:text-title-md tracking-tight whitespace-nowrap'
 
   const content = (
     <span className={`flex items-center gap-gutter-sm group ${className}`.trim()}>
@@ -24,7 +30,7 @@ export function BrandLogo({
           <span className="text-secondary">{SITE_CONFIG.edition}</span>
         </span>
         {showDate && (
-          <span className="font-mono text-label-sm text-on-surface-variant">
+          <span className="hidden min-[400px]:block font-mono text-label-sm text-on-surface-variant">
             {SITE_CONFIG.dateShort}
           </span>
         )}

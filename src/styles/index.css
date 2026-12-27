@@ -201,6 +201,16 @@
   textarea:focus-visible {
     outline: none;
   }
+
+  /* Anchor targets clear the sticky navbar after hash navigation */
+  section[id] {
+    scroll-margin-top: 96px;
+  }
+
+  /* Long words never force horizontal overflow on narrow viewports */
+  :where(h1, h2, h3, h4, p, li, span) {
+    overflow-wrap: anywhere;
+  }
 }
 
 /* Material Symbols icon sizing parity with Stitch exports */

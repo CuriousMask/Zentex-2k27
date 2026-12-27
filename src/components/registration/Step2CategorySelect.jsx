@@ -13,7 +13,7 @@ export function Step2CategorySelect({
   const nonTechSelected = categories.includes('non-technical')
 
   return (
-    <section className="p-gutter-xl rounded-xl bg-surface-container border border-outline-variant flex flex-col gap-gutter-lg">
+    <section className="p-gutter-md sm:p-gutter-xl rounded-xl bg-surface-container border border-outline-variant flex flex-col gap-gutter-md sm:gap-gutter-lg">
       <div className="flex flex-col gap-gutter-xs">
         <span className="font-mono text-label-sm text-secondary uppercase">
           Step 02 // Event Category

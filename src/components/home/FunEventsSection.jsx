@@ -34,7 +34,7 @@ export function FunEventsSection() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md lg:gap-gutter-lg items-stretch">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-gutter-md lg:gap-gutter-lg items-stretch">
           {FUN_EVENTS.map((item) => (
             <article
               key={item.id}

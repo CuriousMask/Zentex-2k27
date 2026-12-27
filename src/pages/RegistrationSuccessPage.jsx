@@ -41,8 +41,8 @@ export function RegistrationSuccessPage() {
 
   return (
     <PageLayout navMode="inner" backTo="/">
-      <div className="max-w-4xl mx-auto px-gutter-lg py-section-sm">
-        <section className="p-gutter-xl rounded-xl bg-gradient-to-br from-primary/30 via-surface-container to-surface-container border border-secondary flex flex-col gap-gutter-lg">
+      <div className="max-w-5xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-lg sm:py-section-sm">
+        <section className="p-gutter-md sm:p-gutter-xl rounded-xl bg-gradient-to-br from-primary/30 via-surface-container to-surface-container border border-secondary flex flex-col gap-gutter-md sm:gap-gutter-lg">
           <div className="flex items-center gap-gutter-md">
             <div className="w-16 h-16 rounded-full bg-gradient-to-br from-secondary to-primary text-on-secondary flex items-center justify-center shrink-0 shadow-lg shadow-secondary/30">
               <Icon name="task_alt" className="text-headline-lg" />
@@ -111,10 +111,23 @@ export function RegistrationSuccessPage() {
                 {teamEvents.map((ev) => (
                   <div
                     key={ev.id}
-                    className="font-body text-body-sm text-on-surface-variant"
+                    className="font-body text-body-sm text-on-surface-variant flex flex-col gap-gutter-xs"
                   >
-                    <strong className="text-on-surface">{ev.name}</strong> —
-                    Team: {ev.team.teamName} (Leader: {ev.team.leader.name})
+                    <div>
+                      <strong className="text-on-surface">{ev.name}</strong> —
+                      Team: {ev.team.teamName}
+                      {ev.team.leader ? ` (Leader: ${ev.team.leader.name})` : ''}
+                    </div>
+                    {ev.team.players && (
+                      <ul className="pl-gutter-md flex flex-col gap-gutter-xs">
+                        {ev.team.players.map((p, i) => (
+                          <li key={`${ev.id}-p-${i}`}>
+                            Player {i + 1}: {p.name} • IGN: {p.inGameName} •
+                            UID: {p.uid}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 ))}
               </div>

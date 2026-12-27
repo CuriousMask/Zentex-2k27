@@ -64,27 +64,27 @@ export function HeroSection({ onRegisterClick }) {
           </div>
 
           <div className="grid grid-cols-3 gap-gutter-sm sm:gap-gutter-lg pt-gutter-md sm:pt-gutter-lg border-t border-outline-variant w-full max-w-lg">
-            <div className="flex flex-col gap-gutter-xs">
+            <div className="flex flex-col gap-gutter-xs min-w-0">
               <span className="font-display text-headline-md text-secondary tabular-nums">
                 04
               </span>
-              <span className="font-mono text-label-sm text-on-surface-variant uppercase">
+              <span className="font-mono text-label-sm text-on-surface-variant uppercase leading-snug break-words">
                 Technical
               </span>
             </div>
-            <div className="flex flex-col gap-gutter-xs">
+            <div className="flex flex-col gap-gutter-xs min-w-0">
               <span className="font-display text-headline-md text-on-surface tabular-nums">
                 04
               </span>
-              <span className="font-mono text-label-sm text-on-surface-variant uppercase">
+              <span className="font-mono text-label-sm text-on-surface-variant uppercase leading-snug break-words">
                 Non-Tech + Campus Clash
               </span>
             </div>
-            <div className="flex flex-col gap-gutter-xs">
+            <div className="flex flex-col gap-gutter-xs min-w-0">
               <span className="font-display text-headline-md text-tertiary tabular-nums">
                 TOP 3
               </span>
-              <span className="font-mono text-label-sm text-on-surface-variant uppercase">
+              <span className="font-mono text-label-sm text-on-surface-variant uppercase leading-snug break-words">
                 Medals &amp; Certs
               </span>
             </div>

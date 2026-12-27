@@ -28,6 +28,17 @@ const STEP_LABELS = {
 }
 
 function createEmptyTeam(event) {
+  if (event.customTeamForm === 'campus-clash') {
+    return {
+      teamName: '',
+      memberCount: 4,
+      players: Array.from({ length: 4 }, () => ({
+        name: '',
+        inGameName: '',
+        uid: '',
+      })),
+    }
+  }
   return {
     teamName: '',
     memberCount: event.minMembers,
@@ -196,6 +207,21 @@ export function RegistrationPage() {
     if (step4Error) setStep4Error('')
   }
 
+  const handleChangePlayerField = (eventId, playerIdx, field, value) => {
+    setTeams((prev) => {
+      const team = prev[eventId]
+      if (!team) return prev
+      const nextPlayers = (team.players || []).map((p, idx) =>
+        idx === playerIdx ? { ...p, [field]: value } : p,
+      )
+      return {
+        ...prev,
+        [eventId]: { ...team, players: nextPlayers },
+      }
+    })
+    if (step4Error) setStep4Error('')
+  }
+
   const validateStep1 = () => {
     const { valid, errors } = validateAllStudentFields(student)
     setStudentErrors(errors)
@@ -283,11 +309,20 @@ export function RegistrationPage() {
         participationLabel: ev.participationLabel,
         team:
           ev.maxMembers > 1
-            ? {
-                teamName: teams[ev.id].teamName.trim(),
-                leader: student,
-                members: teams[ev.id].members.slice(1, teams[ev.id].memberCount),
-              }
+            ? ev.customTeamForm === 'campus-clash'
+              ? {
+                  teamName: teams[ev.id].teamName.trim(),
+                  players: teams[ev.id].players.map((p) => ({
+                    name: p.name.trim(),
+                    inGameName: p.inGameName.trim(),
+                    uid: p.uid.trim(),
+                  })),
+                }
+              : {
+                  teamName: teams[ev.id].teamName.trim(),
+                  leader: student,
+                  members: teams[ev.id].members.slice(1, teams[ev.id].memberCount),
+                }
             : null,
       })),
     }
@@ -308,7 +343,7 @@ export function RegistrationPage() {
 
   return (
     <PageLayout navMode="inner" backTo="/#technical-events">
-      <div className="max-w-7xl mx-auto px-gutter-lg py-section-sm flex flex-col gap-gutter-xl">
+      <div className="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-lg sm:py-section-sm flex flex-col gap-gutter-lg sm:gap-gutter-xl">
         <section className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg pb-gutter-lg border-b border-outline-variant">
           <div className="flex flex-col gap-gutter-sm">
             <div className="flex flex-wrap items-center gap-gutter-sm">
@@ -344,7 +379,7 @@ export function RegistrationPage() {
 
         <StepTabs currentStep={currentStep} onSelectStep={handleJumpToStep} />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-start">
           <div className="lg:col-span-8 flex flex-col gap-gutter-lg">
             {currentStep === 1 && (
               <Step1StudentInfo
@@ -397,6 +432,7 @@ export function RegistrationPage() {
                 onChangeTeamName={handleChangeTeamName}
                 onChangeTeamSize={handleChangeTeamSize}
                 onChangeMemberField={handleChangeMemberField}
+                onChangePlayerField={handleChangePlayerField}
                 onPrev={() => setCurrentStep(3)}
                 onNext={() => {
                   if (validateStep4()) setCurrentStep(5)

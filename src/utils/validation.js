@@ -54,6 +54,34 @@ export function validateTeams(teamEvents, teams, leader) {
     if (!isStudentEligibleForEvent(leader, ev)) {
       return `${ev.name}: Team Leader (${leader.department}, ${leader.year}) is not eligible for this event.`
     }
+
+    if (ev.customTeamForm === 'campus-clash') {
+      const players = team.players || []
+      if (players.length !== 4) {
+        return `${ev.name}: Exactly 4 players are required.`
+      }
+      const seenUids = new Set()
+      for (let idx = 0; idx < 4; idx += 1) {
+        const p = players[idx] || {}
+        const num = idx + 1
+        if (!(p.name || '').trim() || p.name.trim().length < 2) {
+          return `${ev.name}: Enter Name for Player ${num}.`
+        }
+        if (!(p.inGameName || '').trim()) {
+          return `${ev.name}: Enter In-Game Name for Player ${num}.`
+        }
+        const uid = (p.uid || '').trim()
+        if (!uid) {
+          return `${ev.name}: Enter UID for Player ${num}.`
+        }
+        if (seenUids.has(uid.toLowerCase())) {
+          return `${ev.name}: Duplicate UID (${uid}) within the same team is not allowed.`
+        }
+        seenUids.add(uid.toLowerCase())
+      }
+      continue
+    }
+
     if (team.memberCount < ev.minMembers || team.memberCount > ev.maxMembers) {
       return `${ev.name}: Team size must be ${ev.minMembers === ev.maxMembers ? ev.minMembers : `${ev.minMembers}–${ev.maxMembers}`} members.`
     }

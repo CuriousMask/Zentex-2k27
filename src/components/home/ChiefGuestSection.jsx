@@ -14,7 +14,7 @@ export function ChiefGuestSection() {
       <div className="relative z-10 max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-md lg:gap-gutter-xl items-center">
         {/* Compact side-by-side header on mobile (360px+), full 5-col portrait on desktop */}
         <div className="lg:col-span-5 grid grid-cols-12 lg:block gap-gutter-md items-center">
-          <div className="col-span-5 relative max-w-lg mx-auto w-full group">
+          <div className="col-span-6 min-[480px]:col-span-5 relative max-w-lg mx-auto w-full group">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -inset-2 rounded-2xl bg-gradient-to-tr from-primary/40 via-secondary/25 to-tertiary/20 blur-xl opacity-80"
@@ -28,7 +28,7 @@ export function ChiefGuestSection() {
             </div>
           </div>
 
-          <div className="col-span-7 flex flex-col gap-gutter-xs lg:hidden">
+          <div className="col-span-6 min-[480px]:col-span-7 flex flex-col gap-gutter-xs lg:hidden">
             <span className="font-mono text-[10px] text-secondary uppercase tracking-wider">
               CHIEF GUEST &amp; SPONSOR
             </span>
