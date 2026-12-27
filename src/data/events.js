@@ -133,7 +133,6 @@ export const EVENTS = [
     eligibleYearLabel: 'All Academic Years',
     eligibleDepartments: [
       'B.Sc Computer Science',
-      'B.Sc Computer Science with AI',
       'Computer Applications (BCA / B.Sc CA)',
     ],
     eligibleYears: ['First Year', 'Second Year', 'Third Year'],
