@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { PageLayout } from './components/layout/PageLayout.jsx'
 import { Badge } from './components/ui/Badge.jsx'
 import { Button } from './components/ui/Button.jsx'
@@ -8,6 +8,12 @@ import { EventDetailPage } from './pages/EventDetailPage.jsx'
 import { HomePage } from './pages/HomePage.jsx'
 import { RegistrationPage } from './pages/RegistrationPage.jsx'
 import { RegistrationSuccessPage } from './pages/RegistrationSuccessPage.jsx'
+import { AdminAuthProvider } from './admin/contexts/AdminAuthContext.jsx'
+import { RequireAdminAuth } from './admin/components/RequireAdminAuth.jsx'
+import { AdminLayout } from './admin/components/layout/AdminLayout.jsx'
+import { AdminLoginPage } from './admin/pages/AdminLoginPage.jsx'
+import { AdminRegistrationsPage } from './admin/pages/AdminRegistrationsPage.jsx'
+import { AdminRegistrationDetailPage } from './admin/pages/AdminRegistrationDetailPage.jsx'
 
 function NotFoundPage() {
   return (
@@ -29,6 +35,28 @@ function NotFoundPage() {
   )
 }
 
+function AdminRoutes() {
+  return (
+    <Routes>
+      <Route path="login" element={<AdminLoginPage />} />
+      <Route
+        path="*"
+        element={
+          <RequireAdminAuth>
+            <AdminLayout>
+              <Routes>
+                <Route index element={<Navigate to="registrations" replace />} />
+                <Route path="registrations" element={<AdminRegistrationsPage />} />
+                <Route path="registrations/:id" element={<AdminRegistrationDetailPage />} />
+              </Routes>
+            </AdminLayout>
+          </RequireAdminAuth>
+        }
+      />
+    </Routes>
+  )
+}
+
 function App() {
   return (
     <BrowserRouter>
@@ -39,11 +67,21 @@ function App() {
           element={<EventDetailPage />}
         />
         <Route path={SITE_CONFIG.routes.register} element={<RegistrationPage />} />
-        <Route
-          path={SITE_CONFIG.routes.registerSuccess}
+        <Route path={SITE_CONFIG.routes.registerSuccess}
           element={<RegistrationSuccessPage />}
         />
         <Route path="*" element={<NotFoundPage />} />
+
+        {/* Admin section — wrapped in one AdminAuthProvider so login and
+            dashboard share the same session context. */}
+        <Route
+          path="/admin/*"
+          element={
+            <AdminAuthProvider>
+              <AdminRoutes />
+            </AdminAuthProvider>
+          }
+        />
       </Routes>
     </BrowserRouter>
   )
