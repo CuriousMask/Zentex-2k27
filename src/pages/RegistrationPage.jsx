@@ -324,7 +324,15 @@ export function RegistrationPage() {
     try {
       const result = await submitRegistration(payload)
       navigate(SITE_CONFIG.routes.registerSuccess, {
-        state: { registration: result },
+        state: {
+          // Embed the event ids BOTH at the state root and inside the
+          // registration object so the success page can read either shape.
+          registration: {
+            ...result,
+            eventIds: activeSelectedEvents.map((ev) => ev.id),
+          },
+          eventIds: activeSelectedEvents.map((ev) => ev.id),
+        },
       })
     } catch (err) {
       if (err instanceof RegistrationApiError) {

@@ -5,6 +5,47 @@ import { Button } from '../components/ui/Button.jsx'
 import { Icon } from '../components/ui/Icon.jsx'
 import { NoticeBanner } from '../components/ui/NoticeBanner.jsx'
 import { SITE_CONFIG } from '../data/siteConfig.js'
+import {
+  CAMPUS_CLASH_WHATSAPP_URL,
+  shouldShowCampusClashWhatsAppInvite,
+} from '../utils/campusClashInvite.js'
+
+/**
+ * Campus Clash WhatsApp group invitation block.
+ * Rendered ONLY on the successful Campus Clash registration confirmation.
+ */
+function CampusClashWhatsAppInvite() {
+  return (
+    <div className="p-gutter-md rounded-xl bg-[#25D366]/10 border border-[#25D366]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+      <div className="flex items-start gap-gutter-sm min-w-0">
+        <span
+          className="material-symbols-outlined text-title-lg text-[#25D366] shrink-0 mt-0.5"
+          aria-hidden="true"
+        >
+          forum
+        </span>
+        <p className="font-body text-body-sm text-on-surface text-pretty">
+          Join the official Campus Clash WhatsApp group for event updates and
+          announcements.
+        </p>
+      </div>
+      <a
+        href={CAMPUS_CLASH_WHATSAPP_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Join the official Campus Clash WhatsApp group (opens in a new tab)"
+        className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full font-label text-label-lg bg-[#25D366] text-[#0A041B] border border-[#1da851] hover:bg-[#1da851] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary active:scale-95 transition-all duration-state-change ease-state-change w-full sm:w-auto shrink-0"
+      >
+        <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+          open_in_new
+        </span>
+        <span className="whitespace-nowrap">
+          Join Campus Clash WhatsApp Group
+        </span>
+      </a>
+    </div>
+  )
+}
 
 export function RegistrationSuccessPage() {
   const location = useLocation()
@@ -41,6 +82,13 @@ export function RegistrationSuccessPage() {
   }
 
   const { registrationId, status } = registration
+  // Reads eventIds from both the navigation-state root and the registration
+  // object, so the invitation appears regardless of where the sender attached
+  // them. Status is intentionally NOT consulted: 'pending' submissions show
+  // the invitation; admin verification is independent.
+  const registeredCampusClash = shouldShowCampusClashWhatsAppInvite(
+    location.state,
+  )
 
   return (
     <PageLayout navMode="inner" backTo="/">
@@ -93,6 +141,8 @@ export function RegistrationSuccessPage() {
             <strong>Offline Payment Reminder:</strong>{' '}
             {SITE_CONFIG.paymentPolicy}
           </NoticeBanner>
+
+          {registeredCampusClash && <CampusClashWhatsAppInvite />}
 
           <div className="pt-gutter-md border-t border-outline-variant flex flex-wrap items-center justify-end gap-gutter-md">
             <Button variant="primary" to={SITE_CONFIG.routes.home}>
