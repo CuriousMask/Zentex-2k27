@@ -11,6 +11,7 @@ const EXPECTED_TABLES = [
   'admin_users',
   'admin_sessions',
   'admin_audit_logs',
+  'export_ledger',
   'schema_migrations',
 ]
 
@@ -23,6 +24,7 @@ const REQUIRED_CONSTRAINTS = {
   admin_users: 6,
   admin_sessions: 4,
   admin_audit_logs: 1,
+  export_ledger: 1,
 }
 
 /**

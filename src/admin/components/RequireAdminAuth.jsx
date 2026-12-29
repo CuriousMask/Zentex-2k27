@@ -1,14 +1,15 @@
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAdminAuth } from '../contexts/AdminAuthContext.jsx'
-import { ADMIN_ROUTES } from '../../data/adminConfig.js'
 
 /**
  * Guards all /admin/* routes except /admin/login.
- * While the session-restoration fetch is in-flight, renders a full-screen
- * loader using existing design tokens. Never redirects during loading so
- * a hard browser refresh doesn't bounce an authenticated user to login.
+ * While session-restoration is in-flight, renders a spinner rather than
+ * redirecting so a hard browser refresh does not bounce an authenticated user
+ * to login. On confirmed unauthenticated state it redirects to the login page
+ * carrying the originating path in `location.state` and an optional `reason`
+ * query param set by the caller.
  */
-export function RequireAdminAuth({ children }) {
+export function RequireAdminAuth({ children, redirectReason = null }) {
   const { admin, isLoading } = useAdminAuth()
   const location = useLocation()
 
@@ -31,9 +32,10 @@ export function RequireAdminAuth({ children }) {
   }
 
   if (!admin) {
+    const loginUrl = `/admin/login${redirectReason ? `?reason=${redirectReason}` : ''}`
     return (
       <Navigate
-        to="/admin/login"
+        to={loginUrl}
         state={{ from: location }}
         replace
       />

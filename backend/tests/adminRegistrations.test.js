@@ -11,6 +11,18 @@ import {
   validateListFilters,
 } from '../src/services/adminRegistrations.service.js'
 import { hashPassword } from '../src/services/adminAuth.service.js'
+import {
+  listAdmins,
+  createAdmin,
+  updateAdminActive,
+  updateAdminRole,
+} from '../src/services/adminManagement.service.js'
+import { exportRegistrationsToExcel } from '../src/services/export.service.js'
+import {
+  countPendingExportRegistrations,
+  markRegistrationsExported,
+  reconcilePendingRegistrations,
+} from '../src/services/exportLedger.service.js'
 import { authorize } from '../src/middleware/authorize.js'
 import adminRouter from '../src/routes/admin.routes.js'
 import { HttpError } from '../src/utils/httpError.js'
@@ -65,6 +77,12 @@ async function cleanupAll() {
   await query(`DELETE FROM admin_users WHERE username LIKE $1`, [
     `${ADMIN_PREFIX}%`,
   ])
+  await query(
+    `DELETE FROM export_ledger WHERE registration_id IN
+       (SELECT r.id FROM registrations r JOIN students s
+          ON s.id = r.student_id WHERE s.register_number LIKE $1)`,
+    [`${STUDENT_PREFIX}%`],
+  )
 }
 
 async function withDb(t, fn) {
@@ -154,13 +172,20 @@ test('registration routes exist with read/write role separation', () => {
   }
   routes.sort()
   assert.deepEqual(routes, [
+    'GET /admins',
     'GET /auth/me',
+    'GET /export/pending-count',
+    'GET /export/registrations',
     'GET /registrations',
     'GET /registrations/:id',
+    'PATCH /admins/:id/role',
+    'PATCH /admins/:id/status',
     'PATCH /registrations/:id/status',
+    'POST /admins',
     'POST /auth/login',
     'POST /auth/logout',
     'POST /auth/refresh',
+    'POST /export/reconcile',
   ])
 
   const writeGate = authorize('super_admin', 'admin')
@@ -594,6 +619,312 @@ test('suite cleanup leaves zero persisted test rows', async (t) => {
     assert.equal(row.registrations, 0)
     assert.equal(row.admins, 0)
     assert.equal(row.audits, 0)
+  })
+})
+
+// ── Phase 5 & 6: Export + Admin Management tests ──────────────────────────
+
+test('export service: validates bad filters and respects no-auth guard', async (t) => {
+  await withDb(t, async () => {
+    // No admin provided → 403
+    await assert.rejects(
+      exportRegistrationsToExcel({ filters: {}, admin: null }),
+      (error) => { assertHttpError(error, 403, /Admin authentication required/); return true },
+    )
+
+    // Invalid status filter
+    await assert.rejects(
+      exportRegistrationsToExcel({ filters: { status: 'approved' }, admin: { id: 1, role: 'admin' } }),
+      (error) => { assertHttpError(error, 400, /Invalid status/); return true },
+    )
+  })
+})
+
+test('export service: returns Excel buffer with valid admin and no filters', async (t) => {
+  await withDb(t, async () => {
+    await cleanupAll()
+    const admin = await createTestAdmin('exprt', 'admin')
+
+    const { buffer, rowCount } = await exportRegistrationsToExcel({
+      filters: {},
+      admin,
+    })
+
+    assert.ok(Buffer.isBuffer(buffer) || buffer instanceof ArrayBuffer || buffer?.byteLength > 0)
+    assert.equal(typeof rowCount, 'number')
+
+    // The audit record must exist.
+    const audit = await query(
+      `SELECT action FROM admin_audit_logs WHERE admin_id = $1 AND action = 'registrations.exported'`,
+      [admin.id],
+    )
+    assert.equal(audit.rows.length, 1)
+  })
+})
+
+test('export service: filtered export produces fewer rows than unfiltered', async (t) => {
+  await withDb(t, async () => {
+    await cleanupAll()
+    const admin = await createTestAdmin('exprtf', 'admin')
+
+    // Seed two registrations
+    await seedRegistration('expA', { events: [{ id: 'DIGITAL ESCAPE ROOM', team: null }] })
+    await seedRegistration('expB', { events: [{ id: 'MEMORY BLITZ', team: null }] })
+
+    const all = await exportRegistrationsToExcel({ filters: {}, admin })
+    const filtered = await exportRegistrationsToExcel({
+      filters: { status: 'verified' }, // none verified → 0 rows
+      admin,
+    })
+
+    assert.ok(all.rowCount >= 2)
+    assert.equal(filtered.rowCount, 0)
+  })
+})
+
+test('admin management: viewer cannot call export (route-level authorize check)', () => {
+  const viewerGate = authorize('super_admin', 'admin')
+  let captured = null
+  viewerGate({ admin: { role: 'viewer' } }, {}, (error) => { captured = error ?? true })
+  assert.ok(captured instanceof HttpError)
+  assert.equal(captured.statusCode, 403)
+})
+
+test('admin management: listAdmins requires DB, returns no hashes', async (t) => {
+  await withDb(t, async () => {
+    await cleanupAll()
+    const admin = await createTestAdmin('mgmt', 'super_admin')
+    const list = await listAdmins()
+    assert.ok(Array.isArray(list))
+    assert.ok(list.some((a) => a.id === admin.id))
+    const serialized = JSON.stringify(list)
+    assert.equal(serialized.includes('password_hash'), false)
+    assert.equal(serialized.includes('argon2'), false)
+  })
+})
+
+test('admin management: createAdmin creates account with correct role and audit', async (t) => {
+  await withDb(t, async () => {
+    await cleanupAll()
+    const actor = await createTestAdmin('actor', 'super_admin')
+
+    const created = await createAdmin({
+      username: `${ADMIN_PREFIX}_new_${Date.now().toString().slice(-5)}`,
+      email: `newadm_${Date.now()}@zentex.test`,
+      password: 'NewSecureP@ss99',
+      role: 'viewer',
+      actor,
+    })
+
+    assert.equal(created.role, 'viewer')
+    assert.equal(created.isActive, true)
+    assert.equal(JSON.stringify(created).includes('password'), false)
+
+    const audit = await query(
+      `SELECT action FROM admin_audit_logs WHERE admin_id = $1 AND action = 'admin.created'`,
+      [actor.id],
+    )
+    assert.ok(audit.rows.length >= 1)
+  })
+})
+
+test('admin management: createAdmin rejects weak password', async (t) => {
+  await withDb(t, async () => {
+    const actor = await createTestAdmin('actorweak', 'super_admin')
+    await assert.rejects(
+      createAdmin({ username: `${ADMIN_PREFIX}_x`, email: `x@zentex.test`, password: 'short', role: 'admin', actor }),
+      (error) => { assertHttpError(error, 400, /Password must be/); return true },
+    )
+  })
+})
+
+test('admin management: cannot deactivate the last active super_admin', async (t) => {
+  await withDb(t, async () => {
+    await cleanupAll()
+    const actor = await createTestAdmin('solo_sa', 'super_admin')
+
+    await assert.rejects(
+      updateAdminActive({ targetId: actor.id, isActive: false, actor }),
+      (error) => { assertHttpError(error, 409, /last active super_admin/); return true },
+    )
+  })
+})
+
+test('admin management: cannot demote the last active super_admin', async (t) => {
+  await withDb(t, async () => {
+    await cleanupAll()
+    const actor = await createTestAdmin('solo_demote', 'super_admin')
+
+    await assert.rejects(
+      updateAdminRole({ targetId: actor.id, role: 'admin', actor }),
+      (error) => { assertHttpError(error, 409, /last active super_admin/); return true },
+    )
+  })
+})
+
+test('admin management: cannot create admin without super_admin actor', async (t) => {
+  await withDb(t, async () => {
+    const admin = await createTestAdmin('notsa', 'admin')
+    await assert.rejects(
+      createAdmin({ username: `${ADMIN_PREFIX}_x`, email: `x2@zentex.test`, password: 'SomeP@ss123', role: 'admin', actor: admin }),
+      // admin role cannot create super_admin, and the route layer would 403 a non-super_admin; service guards the same
+      (error) => { assert.ok(error instanceof HttpError || error instanceof Error); return true },
+    )
+  })
+})
+
+// ── Priority 1: export ledger / automatic recording tests ─────────────────
+
+test('export ledger: marks registrations exported exactly once (duplicate prevention)', async (t) => {
+  await withDb(t, async () => {
+    await cleanupAll()
+    const seeded = await seedRegistration('led1', {
+      events: [{ id: 'DIGITAL ESCAPE ROOM', team: null }],
+    })
+    const rid = seeded.created.registrationId
+
+    const before = await countPendingExportRegistrations()
+    assert.ok(before >= 1)
+
+    const first = await markRegistrationsExported({ registrationIds: [rid] })
+    assert.ok(first.marked >= 2) // registration + event rows at minimum
+
+    // Marking again must add zero rows — primary key conflict prevention.
+    const second = await markRegistrationsExported({ registrationIds: [rid] })
+    assert.equal(second.marked, 0)
+
+    // Pending count must drop by exactly one registration after marking.
+    const after = await countPendingExportRegistrations()
+    assert.equal(after, before - 1)
+  })
+})
+
+test('export ledger: recording is idempotent and safe when nothing is passed', async (t) => {
+  await withDb(t, async () => {
+    const result = await markRegistrationsExported({ registrationIds: [] })
+    assert.equal(result.marked, 0)
+  })
+})
+
+test('export ledger: ledger marking never mutates registration data', async (t) => {
+  await withDb(t, async () => {
+    await cleanupAll()
+    const seeded = await seedRegistration('led2', {
+      events: [{ id: 'MEMORY BLITZ', team: null }],
+    })
+    const rid = seeded.created.registrationId
+
+    await markRegistrationsExported({ registrationIds: [rid] })
+
+    const detail = await getRegistrationDetail(rid)
+    assert.equal(detail.status, 'pending')
+    assert.equal(detail.student.registerNumber, seeded.student.regno)
+    assert.equal(detail.events.length, 1)
+    assert.equal(detail.events[0].status, 'pending')
+  })
+})
+
+test('export ledger: concurrent registrations and concurrent marking do not duplicate rows', async (t) => {
+  await withDb(t, async () => {
+    await cleanupAll()
+
+    // Two independent registrations created concurrently.
+    const [seedA, seedB] = await Promise.all([
+      seedRegistration('ledc1', { events: [{ id: 'DIGITAL ESCAPE ROOM', team: null }] }),
+      seedRegistration('ledc2', { events: [{ id: 'MEMORY BLITZ', team: null }] }),
+    ])
+    const ids = [seedA.created.registrationId, seedB.created.registrationId]
+
+    // Concurrent marking of overlapping id sets — PK uniqueness must dedupe.
+    const results = await Promise.all([
+      markRegistrationsExported({ registrationIds: ids }),
+      markRegistrationsExported({ registrationIds: [seedA.created.registrationId] }),
+      markRegistrationsExported({ registrationIds: ids }),
+    ])
+
+    // The same registration may never be counted twice in the ledger table.
+    const rows = await query(
+      `SELECT COUNT(*)::int AS n FROM export_ledger WHERE registration_id = ANY($1::uuid[])`,
+      [ids],
+    )
+    // At least registration + event rows for both registrations exist.
+    assert.ok(rows.rows[0].n >= 2)
+
+    // Repeating any of the concurrent marks adds nothing further.
+    const repeat = await markRegistrationsExported({ registrationIds: ids })
+    const rowsAfter = await query(
+      `SELECT COUNT(*)::int AS n FROM export_ledger WHERE registration_id = ANY($1::uuid[])`,
+      [ids],
+    )
+    assert.equal(rowsAfter.rows[0].n, rows.rows[0].n)
+    assert.ok(repeat.marked >= 0)
+    void results
+  })
+})
+
+test('export ledger: reconcile marks pending registrations and audits the action', async (t) => {
+  await withDb(t, async () => {
+    await cleanupAll()
+    const admin = await createTestAdmin('rec1', 'admin')
+    const seeded = await seedRegistration('ledr', {
+      events: [{ id: 'DIGITAL ESCAPE ROOM', team: null }],
+    })
+    const rid = seeded.created.registrationId
+
+    const result = await reconcilePendingRegistrations({ admin })
+    assert.ok(result.reconciledCount >= 1)
+    assert.ok(result.registrationIds.includes(rid))
+
+    const audit = await query(
+      `SELECT action FROM admin_audit_logs WHERE admin_id = $1 AND action = 'registrations.export_reconciled'`,
+      [admin.id],
+    )
+    assert.equal(audit.rows.length, 1)
+
+    const pending = await countPendingExportRegistrations()
+    assert.equal(pending, 0)
+  })
+})
+
+test('export ledger: reconcile requires an authenticated admin', async (t) => {
+  await withDb(t, async () => {
+    await assert.rejects(
+      reconcilePendingRegistrations({ admin: null }),
+      (error) => { assertHttpError(error, 403, /Admin authentication required/); return true },
+    )
+  })
+})
+
+test('export ledger: a failed workbook generation leaves ledger rows pending (recovery path)', async (t) => {
+  await withDb(t, async () => {
+    await cleanupAll()
+    const seeded = await seedRegistration('ledfail', {
+      events: [{ id: 'DIGITAL ESCAPE ROOM', team: null }],
+    })
+
+    const pendingBefore = await countPendingExportRegistrations()
+    assert.ok(pendingBefore >= 1)
+
+    // Simulate a workbook-generation failure inside exportRegistrationsToExcel
+    // by injecting a queryFn that throws for the row fetch.
+    await assert.rejects(
+      exportRegistrationsToExcel(
+        { filters: {}, admin: { id: 1, role: 'admin' } },
+        {
+          queryFn: async () => {
+            throw new Error('simulated workbook failure')
+          },
+        },
+      ),
+      () => true,
+    )
+
+    // The registration row must still exist and remain pending for retry.
+    const detail = await getRegistrationDetail(seeded.created.registrationId)
+    assert.equal(detail.status, 'pending')
+
+    const pendingAfter = await countPendingExportRegistrations()
+    assert.equal(pendingAfter, pendingBefore)
   })
 })
 

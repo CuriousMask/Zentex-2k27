@@ -12,7 +12,7 @@ import { Badge } from '../components/ui/Badge.jsx'
 import { Icon } from '../components/ui/Icon.jsx'
 import { EVENTS, getEventBySlug, isStudentEligibleForEvent } from '../data/events.js'
 import { SITE_CONFIG } from '../data/siteConfig.js'
-import { submitRegistrationFrontendPreview } from '../services/registrationApi.js'
+import { submitRegistration, RegistrationApiError } from '../services/registrationApi.js'
 import {
   validateAllStudentFields,
   validateStudentField,
@@ -290,23 +290,10 @@ export function RegistrationPage() {
     setStep5Error('')
     setSubmitting(true)
 
-    const totalOfflineFee = activeSelectedEvents.reduce(
-      (sum, ev) => sum + (ev.feeAmount || 0),
-      0,
-    )
-
     const payload = {
-      college: SITE_CONFIG.collegeName,
       student,
-      categories,
-      totalOfflineFee,
       events: activeSelectedEvents.map((ev) => ({
         id: ev.id,
-        name: ev.name,
-        category: ev.category,
-        feeLabel: ev.feeLabel,
-        feeAmount: ev.feeAmount,
-        participationLabel: ev.participationLabel,
         team:
           ev.maxMembers > 1
             ? ev.customTeamForm === 'campus-clash'
@@ -320,22 +307,44 @@ export function RegistrationPage() {
                 }
               : {
                   teamName: teams[ev.id].teamName.trim(),
-                  leader: student,
-                  members: teams[ev.id].members.slice(1, teams[ev.id].memberCount),
+                  members: teams[ev.id].members
+                    .slice(1, teams[ev.id].memberCount)
+                    .map((m) => ({
+                      name: m.name,
+                      regno: m.regno,
+                      department: m.department,
+                      year: m.year,
+                      phone: m.phone,
+                    })),
                 }
             : null,
       })),
     }
 
     try {
-      const result = await submitRegistrationFrontendPreview(payload)
+      const result = await submitRegistration(payload)
       navigate(SITE_CONFIG.routes.registerSuccess, {
         state: { registration: result },
       })
     } catch (err) {
-      setStep5Error(
-        `Unable to complete frontend preview submission (${err.message}).`,
-      )
+      if (err instanceof RegistrationApiError) {
+        if (err.statusCode === 409) {
+          setStep5Error(
+            'A pending or verified registration already exists for one of the selected events. If your previous registration was rejected, you may resubmit.',
+          )
+        } else if (err.statusCode === 429) {
+          setStep5Error(
+            'Too many registration attempts. Please wait a few minutes before trying again.',
+          )
+        } else if (err.statusCode === 400 && Array.isArray(err.errors)) {
+          const messages = err.errors.map((e) => e.message).join(' ')
+          setStep5Error(messages || 'Please correct the highlighted fields and resubmit.')
+        } else {
+          setStep5Error(err.message ?? 'Registration failed. Please try again.')
+        }
+      } else {
+        setStep5Error('Unable to complete registration. Check your connection and try again.')
+      }
     } finally {
       setSubmitting(false)
     }

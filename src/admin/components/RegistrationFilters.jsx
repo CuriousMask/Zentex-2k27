@@ -62,6 +62,9 @@ export function RegistrationFilters({ filters, onChange }) {
     setSearchDraft(filters.q ?? '')
   }, [filters.q])
 
+  // Cancel any pending debounce when the component unmounts.
+  useEffect(() => () => clearTimeout(debounceRef.current), [])
+
   const handleSearch = (value) => {
     setSearchDraft(value)
     clearTimeout(debounceRef.current)

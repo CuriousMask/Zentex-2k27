@@ -10,6 +10,17 @@ import {
   adminRegistrationDetailController,
   adminRegistrationStatusController,
 } from '../controllers/adminRegistrations.controller.js'
+import {
+  exportRegistrationsController,
+  exportPendingCountController,
+  exportReconcileController,
+} from '../controllers/export.controller.js'
+import {
+  listAdminsController,
+  createAdminController,
+  updateAdminStatusController,
+  updateAdminRoleController,
+} from '../controllers/adminManagement.controller.js'
 import { requireAdminAuth } from '../middleware/authenticate.js'
 import { authorize } from '../middleware/authorize.js'
 import { createRateLimiter } from '../middleware/rateLimit.js'
@@ -68,5 +79,28 @@ router.patch(
   authorize('super_admin', 'admin'),
   adminRegistrationStatusController,
 )
+
+// Export (Phase 5/6) — admin and super_admin only; viewer cannot export.
+router.get(
+  '/export/registrations',
+  authorize('super_admin', 'admin'),
+  exportRegistrationsController,
+)
+router.get(
+  '/export/pending-count',
+  authorize('super_admin', 'admin'),
+  exportPendingCountController,
+)
+router.post(
+  '/export/reconcile',
+  authorize('super_admin', 'admin'),
+  exportReconcileController,
+)
+
+// Administrator management (Phase 5) — super_admin only.
+router.get('/admins', authorize('super_admin'), listAdminsController)
+router.post('/admins', authorize('super_admin'), createAdminController)
+router.patch('/admins/:id/status', authorize('super_admin'), updateAdminStatusController)
+router.patch('/admins/:id/role', authorize('super_admin'), updateAdminRoleController)
 
 export default router

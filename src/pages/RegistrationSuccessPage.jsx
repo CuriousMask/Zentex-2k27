@@ -8,9 +8,13 @@ import { SITE_CONFIG } from '../data/siteConfig.js'
 
 export function RegistrationSuccessPage() {
   const location = useLocation()
+  /**
+   * The backend returns { registrationId, status: 'pending' }.
+   * We carry that + local event context through navigation state.
+   */
   const registration = location.state?.registration
 
-  if (!registration?.payload) {
+  if (!registration?.registrationId) {
     return (
       <PageLayout navMode="inner" backTo="/">
         <section className="max-w-3xl mx-auto px-gutter-lg py-section-lg flex flex-col items-center text-center gap-gutter-lg">
@@ -36,12 +40,11 @@ export function RegistrationSuccessPage() {
     )
   }
 
-  const { payload } = registration
-  const teamEvents = payload.events.filter((ev) => ev.team)
+  const { registrationId, status } = registration
 
   return (
     <PageLayout navMode="inner" backTo="/">
-      <div className="max-w-5xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-lg sm:py-section-sm">
+      <div className="max-w-3xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-lg sm:py-section-sm">
         <section className="p-gutter-md sm:p-gutter-xl rounded-xl bg-gradient-to-br from-primary/30 via-surface-container to-surface-container border border-secondary flex flex-col gap-gutter-md sm:gap-gutter-lg">
           <div className="flex items-center gap-gutter-md">
             <div className="w-16 h-16 rounded-full bg-gradient-to-br from-secondary to-primary text-on-secondary flex items-center justify-center shrink-0 shadow-lg shadow-secondary/30">
@@ -52,87 +55,39 @@ export function RegistrationSuccessPage() {
                 Confirmed // ZENTEX 2K27
               </span>
               <h1 className="font-headline text-headline-md md:text-headline-lg text-on-surface">
-                REGISTRATION SUCCESSFUL!
+                REGISTRATION SUBMITTED!
               </h1>
               <p className="font-body text-body-md text-on-surface-variant">
-                Congratulations! Your journey to ZENTEX 2K27 has officially
-                begun.
+                Your registration has been received and is pending verification by the
+                symposium administrators.
               </p>
             </div>
           </div>
 
-          <NoticeBanner variant="info">
-            <strong>Frontend Preview Mode:</strong> This confirmation reflects
-            your local form submission. Backend database storage and college
-            student roster verification will be connected in the backend phase.
-          </NoticeBanner>
-
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
             <div className="p-gutter-md rounded-md bg-surface-container-low border border-outline-variant">
               <span className="font-mono text-label-sm text-secondary uppercase block mb-gutter-xs">
-                Student Name
+                Registration ID
               </span>
-              <span className="font-headline text-title-md text-on-surface">
-                {payload.student.name} ({payload.student.regno})
+              <span className="font-mono text-body-sm text-on-surface break-all">
+                {registrationId}
               </span>
             </div>
             <div className="p-gutter-md rounded-md bg-surface-container-low border border-outline-variant">
               <span className="font-mono text-label-sm text-secondary uppercase block mb-gutter-xs">
-                Total Offline Fee
+                Status
               </span>
-              <span className="font-display text-title-md text-secondary tabular-nums">
-                ₹{payload.totalOfflineFee}
+              <span className="font-headline text-title-md text-on-surface capitalize">
+                {status}
               </span>
             </div>
           </div>
 
-          <div className="p-gutter-md rounded-md bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-xs">
-            <span className="font-mono text-label-sm text-secondary uppercase">
-              Selected Events
-            </span>
-            <div className="flex flex-col gap-gutter-xs">
-              {payload.events.map((ev) => (
-                <span
-                  key={ev.id}
-                  className="font-body text-body-md text-on-surface"
-                >
-                  • {ev.name} ({ev.feeLabel})
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {teamEvents.length > 0 && (
-            <div className="p-gutter-md rounded-md bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-sm">
-              <span className="font-mono text-label-sm text-secondary uppercase">
-                Team Details
-              </span>
-              <div className="flex flex-col gap-gutter-sm">
-                {teamEvents.map((ev) => (
-                  <div
-                    key={ev.id}
-                    className="font-body text-body-sm text-on-surface-variant flex flex-col gap-gutter-xs"
-                  >
-                    <div>
-                      <strong className="text-on-surface">{ev.name}</strong> —
-                      Team: {ev.team.teamName}
-                      {ev.team.leader ? ` (Leader: ${ev.team.leader.name})` : ''}
-                    </div>
-                    {ev.team.players && (
-                      <ul className="pl-gutter-md flex flex-col gap-gutter-xs">
-                        {ev.team.players.map((p, i) => (
-                          <li key={`${ev.id}-p-${i}`}>
-                            Player {i + 1}: {p.name} • IGN: {p.inGameName} •
-                            UID: {p.uid}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          <NoticeBanner variant="info">
+            <strong>What happens next:</strong> Your registration is pending manual
+            verification by the {SITE_CONFIG.collegeName} symposium team. Please
+            save your Registration ID above for reference.
+          </NoticeBanner>
 
           <NoticeBanner variant="offline-fee">
             <strong>Offline Payment Reminder:</strong>{' '}

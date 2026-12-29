@@ -233,3 +233,33 @@ note — never credentials or tokens).
 Responses: `200 {status:"ok", registrationId, status, verifiedAt}`;
 `400` invalid action/id/note; `403` viewer role; `404` unknown id;
 `409` non-pending or concurrent transition attempt; `503` sanitized DB failure.
+
+## Automatic Registration Recording & Excel Reconciliation (Phase 6)
+
+PostgreSQL is the single source of truth. A physical `.xlsx` file is NOT kept
+continuously updated on disk: concurrent registrations would race on a shared
+workbook (zip streams cannot be safely appended in parallel) and any write
+failure could drop rows. Instead:
+
+1. **Every successful registration is committed atomically to PostgreSQL**
+   (`students`, `registrations`, `registration_events` including team names,
+   and `registration_members` including Campus Clash player IGN/UID).
+   This is the durable record; nothing is lost if Excel generation later fails.
+2. **`export_ledger`** records, per registration, which rows have been included
+   in a generated workbook. Uniqueness is enforced by its primary key
+   `(registration_id, entity_type, entity_id)` with `ON CONFLICT DO NOTHING`,
+   so duplicate Excel rows cannot be counted twice.
+3. **Workbook generation** always rebuilds the `.xlsx` from scratch out of the
+   database (never appending to an existing file), so concurrent registrations
+   cannot interleave into a corrupted workbook.
+4. **Failure/retry**: the ledger is only marked AFTER the workbook bytes are
+   fully generated. A failed generation leaves the registration rows pending
+   in the ledger; re-running the download marks them again. `POST /admin/export/reconcile`
+   (body `{ "force": true }` optional) re-marks any registrations not yet
+   reflected in an export; `GET /admin/export/pending-count` reports how many
+   remain. Each reconcile action is written to `admin_audit_logs`.
+
+Limitation (documented, not hidden): the workbook is generated on demand by an
+authorised admin rather than persisted in real time; real-time physical Excel
+updating is intentionally not implemented because it is unsafe under
+concurrency in this architecture.

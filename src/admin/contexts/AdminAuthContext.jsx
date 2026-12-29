@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   authLogin,
   authLogout,
@@ -25,13 +26,36 @@ import {
 
 const AdminAuthContext = createContext(null)
 
-const PROACTIVE_REFRESH_MS = 14 * 60 * 1000 // refresh 1 min before 15-min expiry
+const PROACTIVE_REFRESH_MS = 14 * 60 * 1000
+
+/**
+ * Inner shim: calls useNavigate (which requires Router context) and stores the
+ * function into the shared ref so the provider can use it without being a Hook.
+ */
+function NavigateRegistrar({ navigateRef }) {
+  const navigate = useNavigate()
+  useEffect(() => {
+    navigateRef.current = navigate
+  }, [navigate, navigateRef])
+  return null
+}
 
 export function AdminAuthProvider({ children }) {
   const [admin, setAdmin] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const accessTokenRef = useRef(null)
   const refreshTimerRef = useRef(null)
+  // useNavigate is unavailable outside a Router; we store it after first render.
+  const navigateRef = useRef(null)
+
+  // Stable navigation helper: RequireAdminAuth already renders a <Navigate>
+  // when admin===null, but explicit navigation with the reason query param
+  // gives the login page its "session expired" / "logged out" banner.
+  const pushLoginRedirect = useCallback((reason) => {
+    if (navigateRef.current) {
+      navigateRef.current(`/admin/login?reason=${reason}`, { replace: true })
+    }
+  }, [])
 
   const clearRefreshTimer = useCallback(() => {
     if (refreshTimerRef.current) {
@@ -57,7 +81,8 @@ export function AdminAuthProvider({ children }) {
   // Called by apiFetch when both original and retry requests return 401.
   const onAuthFailure = useCallback(() => {
     clearSession()
-  }, [clearSession])
+    pushLoginRedirect('expired')
+  }, [clearSession, pushLoginRedirect])
 
   // Wire apiFetch dependency injection once.
   useEffect(() => {
@@ -121,18 +146,21 @@ export function AdminAuthProvider({ children }) {
     clearRefreshTimer()
     await authLogout()
     clearSession()
-  }, [clearRefreshTimer, clearSession])
+    pushLoginRedirect('logged_out')
+  }, [clearRefreshTimer, clearSession, pushLoginRedirect])
 
   const value = {
     admin,
     isLoading,
     getAccessToken,
+    navigateRef,       // exposed so AdminRoutes can register the navigate fn
     login,
     logout,
   }
 
   return (
     <AdminAuthContext.Provider value={value}>
+      <NavigateRegistrar navigateRef={navigateRef} />
       {children}
     </AdminAuthContext.Provider>
   )

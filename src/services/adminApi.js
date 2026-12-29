@@ -238,6 +238,63 @@ export async function setRegistrationStatus(id, action, note) {
  * Fetches pending/verified/rejected counts for the statistics summary.
  * Three lightweight requests that use totalCount from pageSize=1 responses.
  */
+export async function exportRegistrations(filters = {}) {
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== undefined && value !== null && value !== '') {
+      params.set(key, String(value))
+    }
+  }
+  const qs = params.toString()
+  const token = _getAccessToken()
+  const response = await fetch(`${BASE}/export/registrations${qs ? `?${qs}` : ''}`, {
+    credentials: 'include',
+    headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+  })
+  if (response.status === 401) {
+    _onAuthFailure()
+    throw new AdminApiError(401, 'Admin session expired.')
+  }
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}))
+    throw new AdminApiError(response.status, body.message ?? `HTTP ${response.status}`)
+  }
+  const contentDisposition = response.headers.get('Content-Disposition') ?? ''
+  const match = contentDisposition.match(/filename="([^"]+)"/)
+  const filename = match ? match[1] : 'zentex_registrations.xlsx'
+  const blob = await response.blob()
+  return { blob, filename, rowCount: Number(response.headers.get('X-Export-Row-Count') ?? 0) }
+}
+
+export async function listAdminsApi() {
+  return apiFetch('/admins')
+}
+
+export async function createAdminApi({ username, email, password, role }) {
+  return apiFetch('/admins', {
+    method: 'POST',
+    body: JSON.stringify({ username, email, password, role }),
+  })
+}
+
+export async function updateAdminStatusApi(id, isActive) {
+  return apiFetch(`/admins/${encodeURIComponent(id)}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ isActive }),
+  })
+}
+
+export async function updateAdminRoleApi(id, role) {
+  return apiFetch(`/admins/${encodeURIComponent(id)}/role`, {
+    method: 'PATCH',
+    body: JSON.stringify({ role }),
+  })
+}
+
+/**
+ * Fetches pending/verified/rejected counts for the statistics summary.
+ * Three lightweight requests that use totalCount from pageSize=1 responses.
+ */
 export async function getRegistrationStats() {
   const [pending, verified, rejected] = await Promise.all([
     listRegistrations({ status: 'pending', page: 1, pageSize: 1 }),

@@ -216,12 +216,25 @@ export function AdminRegistrationDetailPage() {
   const handleAction = async (action, note) => {
     setActionError('')
     setActionSuccess('')
-    const result = await setRegistrationStatus(id, action, note)
-    setRegistration((prev) =>
-      prev ? { ...prev, status: result.status, verification: { ...prev.verification, verifiedAt: result.verifiedAt } } : prev,
-    )
-    setActionSuccess(`Registration ${action === 'verify' ? 'verified' : 'rejected'} successfully.`)
-    setModal(null)
+    try {
+      const result = await setRegistrationStatus(id, action, note)
+      setRegistration((prev) =>
+        prev
+          ? {
+              ...prev,
+              status: result.status,
+              verification: { ...prev.verification, verifiedAt: result.verifiedAt },
+            }
+          : prev,
+      )
+      setActionSuccess(
+        `Registration ${action === 'verify' ? 'verified' : 'rejected'} successfully.`,
+      )
+      setModal(null)
+    } catch (err) {
+      setActionError(err?.message ?? 'Action failed. Please try again.')
+      setModal(null)
+    }
   }
 
   if (loading) {

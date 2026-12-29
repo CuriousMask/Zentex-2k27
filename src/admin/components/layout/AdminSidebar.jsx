@@ -1,4 +1,4 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { useState } from 'react'
 import { useAdminAuth } from '../../contexts/AdminAuthContext.jsx'
 import { ADMIN_ROUTES } from '../../../data/adminConfig.js'
@@ -42,14 +42,13 @@ function NavItem({ to, icon, label }) {
 
 export function AdminSidebar({ onClose }) {
   const { admin, logout } = useAdminAuth()
-  const navigate = useNavigate()
   const [loggingOut, setLoggingOut] = useState(false)
 
   const handleLogout = async () => {
     setLoggingOut(true)
     try {
       await logout()
-      navigate(ADMIN_ROUTES.login, { replace: true })
+      // Navigation to /admin/login?reason=logged_out is handled by logout()
     } finally {
       setLoggingOut(false)
     }
@@ -98,11 +97,11 @@ export function AdminSidebar({ onClose }) {
 
       {/* Nav links */}
       <nav aria-label="Admin navigation" className="flex-1 overflow-y-auto px-gutter-md py-gutter-md flex flex-col gap-gutter-xs">
-        <NavItem
-          to={ADMIN_ROUTES.registrations}
-          icon="how_to_reg"
-          label="Registrations"
-        />
+      <NavItem to={ADMIN_ROUTES.registrations} icon="how_to_reg" label="Registrations" />
+        <NavItem to={ADMIN_ROUTES.export} icon="download" label="Export" />
+        {admin?.role === 'super_admin' && (
+          <NavItem to={ADMIN_ROUTES.admins} icon="manage_accounts" label="Administrators" />
+        )}
       </nav>
 
       {/* Admin identity + logout */}

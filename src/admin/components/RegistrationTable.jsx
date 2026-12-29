@@ -15,11 +15,6 @@ function formatDate(iso) {
   })
 }
 
-function truncateUuid(uuid) {
-  if (!uuid || uuid.length < 8) return uuid
-  return `${uuid.slice(0, 8)}…`
-}
-
 function RegistrationCard({ reg }) {
   const detailPath = ADMIN_ROUTES.registrationDetail.replace(':id', reg.registrationId)
 
@@ -247,3 +242,4 @@ export function RegistrationTable({
     </div>
   )
 }
+

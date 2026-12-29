@@ -14,6 +14,8 @@ import { AdminLayout } from './admin/components/layout/AdminLayout.jsx'
 import { AdminLoginPage } from './admin/pages/AdminLoginPage.jsx'
 import { AdminRegistrationsPage } from './admin/pages/AdminRegistrationsPage.jsx'
 import { AdminRegistrationDetailPage } from './admin/pages/AdminRegistrationDetailPage.jsx'
+import { AdminExportPage } from './admin/pages/AdminExportPage.jsx'
+import { AdminManagementPage } from './admin/pages/AdminManagementPage.jsx'
 
 function NotFoundPage() {
   return (
@@ -48,6 +50,8 @@ function AdminRoutes() {
                 <Route index element={<Navigate to="registrations" replace />} />
                 <Route path="registrations" element={<AdminRegistrationsPage />} />
                 <Route path="registrations/:id" element={<AdminRegistrationDetailPage />} />
+                <Route path="export" element={<AdminExportPage />} />
+                <Route path="admins" element={<AdminManagementPage />} />
               </Routes>
             </AdminLayout>
           </RequireAdminAuth>

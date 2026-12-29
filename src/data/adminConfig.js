@@ -7,6 +7,8 @@ export const ADMIN_ROUTES = {
   dashboard: '/admin',
   registrations: '/admin/registrations',
   registrationDetail: '/admin/registrations/:id',
+  export: '/admin/export',
+  admins: '/admin/admins',
 }
 
 export const REGISTRATION_STATUSES = ['pending', 'verified', 'rejected']
