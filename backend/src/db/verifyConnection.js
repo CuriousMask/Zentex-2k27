@@ -1,26 +1,17 @@
 import '../config/env.js'
 import { closePool, getPool, isDatabaseConfigured } from './pool.js'
-
-function normalizeId(value) {
-  return String(value ?? '').trim().toLowerCase()
-}
-
-function trailingDigits(value) {
-  const digits = String(value ?? '').match(/(\d+)\s*$/)
-  return digits ? digits[1] : ''
-}
-
-function projectIdsMatch(actual, expected) {
-  const a = normalizeId(actual)
-  const b = normalizeId(expected)
-  if (!a || !b) return false
-  // Neon may report either the full "name-id" form or the bare numeric id.
-  return a === b || trailingDigits(a) === trailingDigits(b)
-}
+import {
+  compareIdentity,
+  fetchDatabaseIdentity,
+  missingIdentityVariables,
+  readExpectedIdentity,
+} from './identity.js'
 
 /**
  * Pre-migration safety gate: proves connectivity and confirms the connection
- * targets the expected Neon branch/project/database. Prints identifiers only
+ * targets the expected Neon branch/project/database. Strict: ALL THREE of
+ * NEON_BRANCH_ID, NEON_PROJECT_ID and NEON_DATABASE_NAME must be present and
+ * match, otherwise the process exits non-zero. Prints identifiers only
  * (never credentials or connection strings).
  */
 async function main() {
@@ -30,53 +21,49 @@ async function main() {
     return
   }
 
+  const expected = readExpectedIdentity()
+  const missing = missingIdentityVariables(expected)
+  if (missing.length > 0) {
+    console.error(
+      `[db-verify] ABORT: expected identity variable(s) missing or empty: ${missing.join(', ')}. ` +
+        'Set NEON_BRANCH_ID, NEON_PROJECT_ID and NEON_DATABASE_NAME before touching the database.',
+    )
+    process.exitCode = 1
+    return
+  }
+
   try {
     const pool = getPool()
     const startedAt = performance.now()
-    const { rows } = await pool.query(`
-      SELECT
-        current_database() AS database_name,
-        current_setting('neon.branch_id', true) AS branch_id,
-        current_setting('neon.project_id', true) AS project_id
-    `)
+    const actual = await fetchDatabaseIdentity(pool)
     const latencyMs = Number((performance.now() - startedAt).toFixed(1))
-    const row = rows[0] ?? {}
 
-    const expectedBranch = process.env.NEON_BRANCH_ID ?? ''
-    const expectedProject = process.env.NEON_PROJECT_ID ?? ''
-    const expectedDatabase = process.env.NEON_DATABASE_NAME ?? ''
-
-    const branchMatches = expectedBranch
-      ? normalizeId(row.branch_id) === normalizeId(expectedBranch)
-      : null
-    const projectMatches = expectedProject
-      ? projectIdsMatch(row.project_id, expectedProject)
-      : null
-    const databaseMatches = expectedDatabase
-      ? normalizeId(row.database_name) === normalizeId(expectedDatabase)
-      : null
-
-    const identityMatches = [branchMatches, projectMatches, databaseMatches]
+    const comparison = compareIdentity(actual, expected)
+    const identityMatches = [
+      comparison.branchMatches,
+      comparison.projectMatches,
+      comparison.databaseMatches,
+    ]
 
     const report = {
       connected: true,
       latencyMs,
-      database: row.database_name,
-      branchId: row.branch_id,
-      projectId: row.project_id,
+      database: actual.databaseName,
+      branchId: actual.branchId,
+      projectId: actual.projectId,
       expected: {
-        branchId: expectedBranch || '(not set)',
-        projectId: expectedProject || '(not set)',
-        databaseName: expectedDatabase || '(not set)',
+        branchId: expected.branchId || '(not set)',
+        projectId: expected.projectId || '(not set)',
+        databaseName: expected.databaseName || '(not set)',
       },
-      branchMatches,
-      projectMatches,
-      databaseMatches,
+      branchMatches: comparison.branchMatches,
+      projectMatches: comparison.projectMatches,
+      databaseMatches: comparison.databaseMatches,
     }
 
     console.log(JSON.stringify(report, null, 2))
 
-    if (identityMatches.some((flag) => flag === false)) {
+    if (identityMatches.some((flag) => flag !== true)) {
       console.error(
         '[db-verify] ABORT: connected database does not match the expected Neon branch/project/database. Refusing to touch it.',
       )

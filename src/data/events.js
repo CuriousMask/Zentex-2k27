@@ -461,14 +461,14 @@ export const EVENTS = [
     hasTeamName: true,
     duration: '1 Hour',
     venue: 'III CS & III CS WITH AI',
-    eligibleDepartmentsLabel: 'CS, CS with AI & BCA',
-    eligibleYearLabel: 'I & II Years Only (3rd Year Not Allowed)',
+    eligibleDepartmentsLabel: 'All Computer Science-related departments',
+    eligibleYearLabel: 'All Years',
     eligibleDepartments: [
       'B.Sc Computer Science',
       'B.Sc Computer Science with AI',
       'Computer Applications (BCA / B.Sc CA)',
     ],
-    eligibleYears: ['First Year', 'Second Year'],
+    eligibleYears: ['First Year', 'Second Year', 'Third Year'],
     paymentNotice:
       'Entry fee: ₹100 per squad (4 players). Pay offline to the symposium coordinator. No online payment gateway is used.',
     cardSummary:
@@ -478,7 +478,7 @@ export const EVENTS = [
     guidelinesTitle: 'Rules & Regulations',
     guidelinesIcon: 'stadia_controller',
     eligibilityRulesText:
-      'Only 1st and 2nd year students are eligible; 3rd year students are not allowed. Students from CS, CS with AI, and BCA departments can participate. A valid college ID card is compulsory. Each player can register for only one team. Every team must have exactly four players, with a maximum of one substitute player allowed. Duplicate UID registrations and duplicate team names are strictly prohibited.',
+      'Eligibility: Students from all years of all Computer Science-related departments. A valid college ID card is compulsory. Each player can register for only one team. Every team must have exactly four players, with a maximum of one substitute player allowed. Duplicate UID registrations and duplicate team names are strictly prohibited.',
     gameRulesText:
       "Only Free Fire MAX is permitted. Hacking, GFX tools, third-party cheating applications, account sharing, teaming with enemy teams, and bug exploitation are strictly prohibited. Abusive language is not allowed. Room ID and password must not be shared. All players must join the room at least 15 minutes before the match; late entry is not permitted. Network and device issues are the players' responsibility. Unnecessary rematches will not be provided after a match begins. Teams proven to be cheating will be disqualified. The organizers' decision is final.",
     rules: [],

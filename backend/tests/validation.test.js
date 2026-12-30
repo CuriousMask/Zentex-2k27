@@ -45,7 +45,7 @@ const CLASH = eventFixture({
   maxMembers: 4,
   hasTeamName: true,
   eligibleDepartments: [CS, CSAI, CA],
-  eligibleYears: ['First Year', 'Second Year'],
+  eligibleYears: ['First Year', 'Second Year', 'Third Year'],
 })
 const CODECRAFT = eventFixture({
   id: 3,
@@ -218,16 +218,19 @@ test('unknown and duplicated event ids are rejected', () => {
   assert.ok(result.errors.some((e) => /listed more than once/.test(e.message)))
 })
 
-test('campus clash rejects third-year students (eligibility)', () => {
-  const result = validateRegistrationPayload(
-    {
-      student: baseStudent({ year: 'Third Year' }),
-      events: [{ id: CLASH.code, team: squadTeam() }],
-    },
-    EVENTS_BY_CODE,
-  )
-  assert.equal(result.valid, false)
-  assert.ok(result.errors.some((e) => /CAMPUS CLASH/.test(e.message) && /not eligible/.test(e.message)))
+test('campus clash accepts all years across all Computer Science-related departments', () => {
+  for (const department of [CS, CSAI, CA]) {
+    for (const year of ['First Year', 'Second Year', 'Third Year']) {
+      const result = validateRegistrationPayload(
+        {
+          student: baseStudent({ department, year }),
+          events: [{ id: CLASH.code, team: squadTeam() }],
+        },
+        EVENTS_BY_CODE,
+      )
+      assert.equal(result.valid, true, `Expected ${department} (${year}) to be eligible`)
+    }
+  }
 })
 
 test('campus clash rejects ineligible departments (B.Com)', () => {

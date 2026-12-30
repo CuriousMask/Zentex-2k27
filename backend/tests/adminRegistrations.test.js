@@ -56,32 +56,36 @@ async function ensureDevBranch() {
 }
 
 async function cleanupAll() {
+  // Sweep both student/admin test namespaces (TSA/TST, tst_admr/tst_admin) so
+  // leftovers from an aborted prior suite run cannot skew count or guard tests.
+  const studentPatterns = [`${STUDENT_PREFIX}%`, 'TST%']
+  const studentFilter = '(s.register_number LIKE $1 OR s.register_number LIKE $2)'
+  const studentDirectFilter = '(register_number LIKE $1 OR register_number LIKE $2)'
+  const adminPatterns = [`${ADMIN_PREFIX}%`, 'tst_admin%']
+  const adminFilter = '(username LIKE $1 OR username LIKE $2)'
+
   await query(
     `DELETE FROM registrations WHERE student_id IN
-       (SELECT id FROM students WHERE register_number LIKE $1)`,
-    [`${STUDENT_PREFIX}%`],
+       (SELECT id FROM students WHERE ${studentDirectFilter})`,
+    studentPatterns,
   )
-  await query(`DELETE FROM students WHERE register_number LIKE $1`, [
-    `${STUDENT_PREFIX}%`,
-  ])
+  await query(`DELETE FROM students WHERE ${studentDirectFilter}`, studentPatterns)
   await query(
     `DELETE FROM admin_audit_logs WHERE admin_id IN
-       (SELECT id FROM admin_users WHERE username LIKE $1)`,
-    [`${ADMIN_PREFIX}%`],
+       (SELECT id FROM admin_users WHERE ${adminFilter})`,
+    adminPatterns,
   )
   await query(
     `DELETE FROM admin_sessions WHERE admin_id IN
-       (SELECT id FROM admin_users WHERE username LIKE $1)`,
-    [`${ADMIN_PREFIX}%`],
+       (SELECT id FROM admin_users WHERE ${adminFilter})`,
+    adminPatterns,
   )
-  await query(`DELETE FROM admin_users WHERE username LIKE $1`, [
-    `${ADMIN_PREFIX}%`,
-  ])
+  await query(`DELETE FROM admin_users WHERE ${adminFilter}`, adminPatterns)
   await query(
     `DELETE FROM export_ledger WHERE registration_id IN
        (SELECT r.id FROM registrations r JOIN students s
-          ON s.id = r.student_id WHERE s.register_number LIKE $1)`,
-    [`${STUDENT_PREFIX}%`],
+          ON s.id = r.student_id WHERE ${studentFilter})`,
+    studentPatterns,
   )
 }
 
@@ -321,24 +325,31 @@ test('listing returns paginated, filtered, sanitized rows', async (t) => {
 test('pagination math holds across pages', async (t) => {
   await withDb(t, async () => {
     await cleanupAll()
-    const seeds = []
-    for (const label of ['pg1', 'pg2', 'pg3']) {
-      seeds.push(
-        await seedRegistration(label, {
+    // Scope every count to a per-run regno token so legitimate pre-existing
+    // registrations on the branch can never inflate the expected totals.
+    const token = Date.now().toString().slice(-8).toUpperCase()
+    const seeded = []
+    const labels = ['pg1', 'pg2', 'pg3']
+    for (let i = 0; i < labels.length; i += 1) {
+      seeded.push(
+        await seedRegistration(labels[i], {
+          student: { regno: `TSA${token}${'ABC'[i]}` },
           events: [{ id: 'MEMORY BLITZ', team: null }],
         }),
       )
     }
+    const scope = { q: token }
 
-    const pageOne = await listRegistrations({ page: 1, pageSize: 2 })
+    const pageOne = await listRegistrations({ ...scope, page: 1, pageSize: 2 })
     assert.equal(pageOne.totalCount, 3)
     assert.equal(pageOne.registrations.length, 2)
 
-    const pageTwo = await listRegistrations({ page: 2, pageSize: 2 })
+    const pageTwo = await listRegistrations({ ...scope, page: 2, pageSize: 2 })
     assert.equal(pageTwo.registrations.length, 1)
 
-    const beyond = await listRegistrations({ page: 9, pageSize: 2 })
+    const beyond = await listRegistrations({ ...scope, page: 9, pageSize: 2 })
     assert.equal(beyond.registrations.length, 0)
+    void seeded
   })
 })
 
@@ -743,10 +754,35 @@ test('admin management: cannot deactivate the last active super_admin', async (t
     await cleanupAll()
     const actor = await createTestAdmin('solo_sa', 'super_admin')
 
-    await assert.rejects(
-      updateAdminActive({ targetId: actor.id, isActive: false, actor }),
-      (error) => { assertHttpError(error, 409, /last active super_admin/); return true },
+    // A real active super_admin may legitimately exist on the development
+    // branch; only then is deactivation allowed. Assert whichever branch the
+    // environment dictates, covering both guard outcomes.
+    const { rows } = await query(
+      `SELECT COUNT(*)::int AS count FROM admin_users
+        WHERE role = 'super_admin' AND is_active = TRUE AND id <> $1`,
+      [actor.id],
     )
+    const otherActiveSuperAdmins = rows[0].count
+
+    if (otherActiveSuperAdmins === 0) {
+      await assert.rejects(
+        updateAdminActive({ targetId: actor.id, isActive: false, actor }),
+        (error) => { assertHttpError(error, 409, /last active super_admin/); return true },
+      )
+      return
+    }
+
+    const updated = await updateAdminActive({
+      targetId: actor.id,
+      isActive: false,
+      actor,
+    })
+    assert.equal(updated.isActive, false)
+    const audit = await query(
+      `SELECT action FROM admin_audit_logs WHERE admin_id = $1 AND action = 'admin.deactivated'`,
+      [actor.id],
+    )
+    assert.equal(audit.rows.length, 1)
   })
 })
 
@@ -755,10 +791,32 @@ test('admin management: cannot demote the last active super_admin', async (t) =>
     await cleanupAll()
     const actor = await createTestAdmin('solo_demote', 'super_admin')
 
-    await assert.rejects(
-      updateAdminRole({ targetId: actor.id, role: 'admin', actor }),
-      (error) => { assertHttpError(error, 409, /last active super_admin/); return true },
+    const { rows } = await query(
+      `SELECT COUNT(*)::int AS count FROM admin_users
+        WHERE role = 'super_admin' AND is_active = TRUE AND id <> $1`,
+      [actor.id],
     )
+    const otherActiveSuperAdmins = rows[0].count
+
+    if (otherActiveSuperAdmins === 0) {
+      await assert.rejects(
+        updateAdminRole({ targetId: actor.id, role: 'admin', actor }),
+        (error) => { assertHttpError(error, 409, /last active super_admin/); return true },
+      )
+      return
+    }
+
+    const updated = await updateAdminRole({
+      targetId: actor.id,
+      role: 'admin',
+      actor,
+    })
+    assert.equal(updated.role, 'admin')
+    const audit = await query(
+      `SELECT action FROM admin_audit_logs WHERE admin_id = $1 AND action = 'admin.role_changed'`,
+      [actor.id],
+    )
+    assert.equal(audit.rows.length, 1)
   })
 })
 

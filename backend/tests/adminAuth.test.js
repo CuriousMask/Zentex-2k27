@@ -44,19 +44,22 @@ async function ensureDevBranch() {
 }
 
 async function cleanupTestAdmins() {
+  // Sweep BOTH backend admin test namespaces so leftovers from an aborted
+  // prior run of a different suite cannot break bootstrap/guard assertions.
+  const patterns = ['tst_admin%', 'tst_admr%']
+  const adminFilter =
+    '(username LIKE $1 OR username LIKE $2)'
   await query(
     `DELETE FROM admin_audit_logs WHERE admin_id IN
-       (SELECT id FROM admin_users WHERE username LIKE $1)`,
-    [`${TEST_PREFIX}%`],
+       (SELECT id FROM admin_users WHERE ${adminFilter})`,
+    patterns,
   )
   await query(
     `DELETE FROM admin_sessions WHERE admin_id IN
-       (SELECT id FROM admin_users WHERE username LIKE $1)`,
-    [`${TEST_PREFIX}%`],
+       (SELECT id FROM admin_users WHERE ${adminFilter})`,
+    patterns,
   )
-  await query(`DELETE FROM admin_users WHERE username LIKE $1`, [
-    `${TEST_PREFIX}%`,
-  ])
+  await query(`DELETE FROM admin_users WHERE ${adminFilter}`, patterns)
 }
 
 async function withDb(t, fn) {
@@ -263,25 +266,66 @@ test('database preconditions (development branch only)', async () => {
 test('super-admin bootstrap creates exactly one super_admin then refuses repeats', async (t) => {
   await withDb(t, async () => {
     await cleanupTestAdmins()
-    const countBefore = await query('SELECT COUNT(*)::int AS count FROM admin_users')
-    assert.equal(countBefore.rows[0].count, 0, 'bootstrap positive path requires an empty admin table')
 
-    const admin = await createSuperAdmin({
-      username: `${TEST_PREFIX}_bootstrap`,
-      email: `${TEST_PREFIX}_bootstrap@zentex.test`,
-      password: `${TEST_PASSWORD}#boot`,
-    })
-    assert.equal(admin.role, 'super_admin')
+    // The positive path can only run while NO administrator exists at all.
+    // A real (non-test) admin may legitimately exist on the development
+    // branch; in that case only the refusal branch is asserted below.
+    const { rows: countRows } = await query(
+      'SELECT COUNT(*)::int AS count FROM admin_users',
+    )
+    const totalAdmins = countRows[0].count
 
-    const row = await fetchAdminRow(admin.username)
-    assert.match(row.password_hash, /^\$argon2id\$/)
-    const actions = await auditActionsFor(admin.id)
-    assert.ok(actions.includes('admin.created'))
+    if (totalAdmins === 0) {
+      const admin = await createSuperAdmin({
+        username: `${TEST_PREFIX}_bootstrap`,
+        email: `${TEST_PREFIX}_bootstrap@zentex.test`,
+        password: `${TEST_PASSWORD}#boot`,
+      })
+      assert.equal(admin.role, 'super_admin')
 
+      const row = await fetchAdminRow(admin.username)
+      assert.match(row.password_hash, /^\$argon2id\$/)
+      const actions = await auditActionsFor(admin.id)
+      assert.ok(actions.includes('admin.created'))
+
+      await assert.rejects(
+        createSuperAdmin({
+          username: `${TEST_PREFIX}_second`,
+          email: `${TEST_PREFIX}_second@zentex.test`,
+          password: `${TEST_PASSWORD}#boot`,
+        }),
+        (error) => {
+          assertHttpError(error, 409, /already exists/)
+          return true
+        },
+      )
+
+      await assert.rejects(
+        createSuperAdmin({
+          username: `${TEST_PREFIX}_weak`,
+          email: `${TEST_PREFIX}_weak@zentex.test`,
+          password: 'short',
+        }),
+        (error) => {
+          assertHttpError(error, 400, /Password must be/)
+          return true
+        },
+      )
+
+      await cleanupTestAdmins()
+      const { rows: afterRows } = await query(
+        'SELECT COUNT(*)::int AS count FROM admin_users',
+      )
+      assert.equal(afterRows[0].count, 0)
+      return
+    }
+
+    // Real admin present: the guard must still refuse a second bootstrap.
+    assert.ok(totalAdmins >= 1)
     await assert.rejects(
       createSuperAdmin({
-        username: `${TEST_PREFIX}_second`,
-        email: `${TEST_PREFIX}_second@zentex.test`,
+        username: `${TEST_PREFIX}_bootstrap`,
+        email: `${TEST_PREFIX}_bootstrap@zentex.test`,
         password: `${TEST_PASSWORD}#boot`,
       }),
       (error) => {
@@ -289,22 +333,12 @@ test('super-admin bootstrap creates exactly one super_admin then refuses repeats
         return true
       },
     )
-
-    await assert.rejects(
-      createSuperAdmin({
-        username: `${TEST_PREFIX}_weak`,
-        email: `${TEST_PREFIX}_weak@zentex.test`,
-        password: 'short',
-      }),
-      (error) => {
-        assertHttpError(error, 400, /Password must be/)
-        return true
-      },
+    const { rows: stillRows } = await query(
+      `SELECT COUNT(*)::int AS count FROM admin_users
+        WHERE username LIKE $1 OR username LIKE $2`,
+      ['tst_admin%', 'tst_admr%'],
     )
-
-    await cleanupTestAdmins()
-    const countAfter = await query('SELECT COUNT(*)::int AS count FROM admin_users')
-    assert.equal(countAfter.rows[0].count, 0)
+    assert.equal(stillRows[0].count, 0)
   })
 })
 

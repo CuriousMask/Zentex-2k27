@@ -57,7 +57,7 @@ const EXPECTED = {
   'CAMPUS CLASH': {
     category: 'non-technical', feeAmount: 100, feeUnit: 'Squad',
     participationType: 'squad', minMembers: 4, maxMembers: 4, hasTeamName: true,
-    departments: [CS, CSAI, CA], years: ['First Year', 'Second Year'],
+    departments: [CS, CSAI, CA], years: ['First Year', 'Second Year', 'Third Year'],
     yearOverrides: {},
   },
 }

@@ -20,13 +20,23 @@ let dbAvailable = false
 
 async function ensureDevBranch() {
   if (!isDatabaseConfigured()) return false
-  const { rows } = await query(
-    `SELECT current_setting('neon.branch_id', true) AS branch_id`,
-  )
-  const branchId = rows[0]?.branch_id ?? ''
-  const expected = process.env.NEON_BRANCH_ID ?? ''
-  if (expected && branchId !== expected) return false
-  return Boolean(branchId)
+  // Retry the identity read: a transient Neon pool timeout must skip the
+  // suite, not fail it spuriously.
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      const { rows } = await query(
+        `SELECT current_setting('neon.branch_id', true) AS branch_id`,
+      )
+      const branchId = rows[0]?.branch_id ?? ''
+      const expected = process.env.NEON_BRANCH_ID ?? ''
+      if (expected && branchId !== expected) return false
+      return Boolean(branchId)
+    } catch {
+      if (attempt === 2) return false
+      await new Promise((resolve) => setTimeout(resolve, 1200 * (attempt + 1)))
+    }
+  }
+  return false
 }
 
 test('database preconditions (development branch only)', async () => {
@@ -44,14 +54,18 @@ test('database preconditions (development branch only)', async () => {
 })
 
 async function cleanupTestRows() {
+  // Sweep both backend test-student namespaces (own TST% plus TSA%) so
+  // leftovers from an aborted prior suite cannot break duplicate-count tests.
+  const patterns = ['TST%', 'TSA%']
+  const direct = '(register_number LIKE $1 OR register_number LIKE $2)'
+  const joined =
+    '(s.register_number LIKE $1 OR s.register_number LIKE $2)'
   await query(
     `DELETE FROM registrations WHERE student_id IN
-       (SELECT id FROM students WHERE register_number LIKE $1)`,
-    [`${TEST_REGNO_PREFIX}%`],
+       (SELECT id FROM students WHERE ${direct})`,
+    patterns,
   )
-  await query(`DELETE FROM students WHERE register_number LIKE $1`, [
-    `${TEST_REGNO_PREFIX}%`,
-  ])
+  await query(`DELETE FROM students WHERE ${direct}`, patterns)
 }
 
 function uniqueRegno(label) {
@@ -174,11 +188,11 @@ test('missing required fields surface a 400 with structured field errors', async
   })
 })
 
-test('invalid eligibility is rejected server-side (campus clash year, DER department)', async (t) => {
+test('invalid eligibility is rejected server-side (campus clash department, DER department)', async (t) => {
   await withDb(t, async () => {
     await assert.rejects(
       createRegistration({
-        student: studentFixture('clashyear', { year: 'Third Year' }),
+        student: studentFixture('clashdept', { department: 'B.Com' }),
         events: [CLASH_ENTRY(squadFixture('B'))],
       }),
       (error) => {

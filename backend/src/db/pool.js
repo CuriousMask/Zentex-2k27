@@ -11,7 +11,12 @@ import pg from 'pg'
 
 const { Pool } = pg
 
-const connectionString = process.env.DATABASE_URL
+function resolveConnectionString() {
+  // Read lazily so configuration changes (e.g. tests deleting DATABASE_URL)
+  // are honoured without reloading the module.
+  const value = process.env.DATABASE_URL
+  return typeof value === 'string' ? value.trim() : ''
+}
 
 function resolveSslOptions() {
   if (process.env.DATABASE_SSL === 'false') return false
@@ -28,7 +33,7 @@ function resolvePoolLimits() {
 let pool = null
 
 export function isDatabaseConfigured() {
-  return Boolean(connectionString && connectionString.trim().length > 0)
+  return resolveConnectionString().length > 0
 }
 
 export function getPool() {
@@ -39,7 +44,7 @@ export function getPool() {
   }
   if (!pool) {
     pool = new Pool({
-      connectionString,
+      connectionString: resolveConnectionString(),
       max: resolvePoolLimits(),
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 10_000,

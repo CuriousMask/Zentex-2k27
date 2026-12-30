@@ -3,6 +3,11 @@ import { readdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import { closePool, getPool, isDatabaseConfigured } from './pool.js'
+import {
+  assertDatabaseIdentity,
+  fetchDatabaseIdentity,
+  readExpectedIdentity,
+} from './identity.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const MIGRATIONS_DIR = path.resolve(__dirname, '../../migrations')
@@ -32,18 +37,40 @@ async function getAppliedMigrations(client) {
   return new Set(result.rows.map((row) => row.name))
 }
 
-export async function runMigrations({ logger = console } = {}) {
+/**
+ * Applies pending migrations in filename order under a session-level advisory
+ * lock, each file inside its own transaction, skipping already-applied entries.
+ *
+ * Safety gate: BEFORE any lock, table creation or migration SQL runs, the
+ * connected database identity is verified against NEON_BRANCH_ID,
+ * NEON_PROJECT_ID and NEON_DATABASE_NAME. A missing/empty expected variable or
+ * any mismatched identity aborts the run with a sanitized error. No
+ * credentials or connection strings are ever read, printed or logged here.
+ *
+ * `poolProvider` is injectable for unit tests; production uses the shared pool.
+ */
+export async function runMigrations(
+  { logger = console, poolProvider = null, env = process.env } = {},
+) {
   if (!isDatabaseConfigured()) {
     throw new Error(
       'DATABASE_URL is not configured. Set your Neon connection string in backend/.env before running migrations.',
     )
   }
 
-  const pool = getPool()
-  const client = await pool.connect()
+  const connect = poolProvider?.connect ?? (() => getPool().connect())
+  const expected = readExpectedIdentity(env)
+
+  const client = await connect()
+  let advisoryLockHeld = false
 
   try {
+    // --- Strict identity gate: fail fast, before touching anything. ---
+    const actual = await fetchDatabaseIdentity(client)
+    assertDatabaseIdentity(actual, expected)
+
     await client.query('SELECT pg_advisory_lock($1)', [ADVISORY_LOCK_KEY])
+    advisoryLockHeld = true
     await ensureMigrationsTable(client)
     const applied = await getAppliedMigrations(client)
     const files = await listMigrationFiles()
@@ -74,7 +101,11 @@ export async function runMigrations({ logger = console } = {}) {
 
     return { executed, skipped: applied.size, total: files.length }
   } finally {
-    await client.query('SELECT pg_advisory_unlock($1)', [ADVISORY_LOCK_KEY])
+    // Only release the advisory lock when it was actually acquired; an
+    // identity-gate abort must leave the session untouched.
+    if (advisoryLockHeld) {
+      await client.query('SELECT pg_advisory_unlock($1)', [ADVISORY_LOCK_KEY])
+    }
     client.release()
   }
 }

@@ -188,7 +188,7 @@ export const EVENTS_CATALOG = [
       'B.Sc Computer Science with AI',
       'Computer Applications (BCA / B.Sc CA)',
     ],
-    eligibleYears: ['First Year', 'Second Year'],
+    eligibleYears: ['First Year', 'Second Year', 'Third Year'],
     eligibleYearsByDepartment: {},
   },
 ]
