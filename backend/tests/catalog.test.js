@@ -29,7 +29,7 @@ const EXPECTED = {
   'DIGITAL ESCAPE ROOM': {
     category: 'technical', feeAmount: 30, feeUnit: 'Participant',
     participationType: 'individual', minMembers: 1, maxMembers: 1, hasTeamName: false,
-    departments: [CS, CA], years: ALL_YEARS, yearOverrides: {},
+    departments: [CS, CSAI, CA], years: ALL_YEARS, yearOverrides: {},
   },
   NEWSNOVA: {
     category: 'technical', feeAmount: 50, feeUnit: 'Team',
@@ -87,8 +87,8 @@ for (const [code, expected] of Object.entries(EXPECTED)) {
   })
 }
 
-test('digital escape room catalog excludes computer science with AI', () => {
+test('digital escape room catalog includes CS, CS with AI, and CA', () => {
   const der = EVENTS_CATALOG.find((e) => e.code === 'DIGITAL ESCAPE ROOM')
-  assert.deepEqual(der.eligibleDepartments, [CS, CA])
-  assert.equal(der.eligibleDepartments.includes(CSAI), false)
+  assert.deepEqual(der.eligibleDepartments, [CS, CSAI, CA])
+  assert.equal(der.eligibleDepartments.includes(CSAI), true)
 })

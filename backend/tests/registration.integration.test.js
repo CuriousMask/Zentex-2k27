@@ -437,7 +437,7 @@ test('status lookup returns 404 for unknown registration ids', async (t) => {
   })
 })
 
-test('database digital escape room eligibility excludes CS-AI and rejects such students', async (t) => {
+test('database digital escape room eligibility includes CS, CS-AI, and CA', async (t) => {
   await withDb(t, async () => {
     const { rows } = await query(
       `SELECT eligible_departments, eligible_years, eligible_years_by_department
@@ -446,26 +446,17 @@ test('database digital escape room eligibility excludes CS-AI and rejects such s
     assert.equal(rows.length, 1)
     assert.deepEqual(rows[0].eligible_departments, [
       'B.Sc Computer Science',
+      'B.Sc Computer Science with AI',
       'Computer Applications (BCA / B.Sc CA)',
     ])
     assert.deepEqual(rows[0].eligible_years, ['First Year', 'Second Year', 'Third Year'])
     assert.deepEqual(rows[0].eligible_years_by_department, {})
 
-    await assert.rejects(
-      createRegistration({
-        student: studentFixture('derai', { department: 'B.Sc Computer Science with AI' }),
-        events: [DER_ENTRY],
-      }),
-      (error) => {
-        assertHttpError(error, 400, /validation failed/)
-        assert.ok(
-          error.errors.some(
-            (e) => e.field === 'events.DIGITAL ESCAPE ROOM.eligibility',
-          ),
-        )
-        return true
-      },
-    )
+    const created = await createRegistration({
+      student: studentFixture('derai', { department: 'B.Sc Computer Science with AI' }),
+      events: [DER_ENTRY],
+    })
+    assert.ok(created.registrationId)
 
     const accepted = await createRegistration({
       student: studentFixture('derca', { department: 'Computer Applications (BCA / B.Sc CA)' }),

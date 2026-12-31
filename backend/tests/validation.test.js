@@ -30,7 +30,7 @@ function eventFixture(overrides = {}) {
 }
 
 const DER = eventFixture({
-  eligibleDepartments: [CS, CA],
+  eligibleDepartments: [CS, CSAI, CA],
 })
 const CLASH = eventFixture({
   id: 2,
@@ -256,8 +256,8 @@ test('digital escape room rejects B.Com students (CS & CA only, all years)', () 
   assert.ok(result.errors.some((e) => e.field === 'events.DIGITAL ESCAPE ROOM.eligibility'))
 })
 
-test('digital escape room accepts CS and CA students in every academic year', () => {
-  for (const department of [CS, CA]) {
+test('digital escape room accepts CS, CS with AI, and CA students in every academic year', () => {
+  for (const department of [CS, CSAI, CA]) {
     for (const year of ['First Year', 'Second Year', 'Third Year']) {
       const result = validateRegistrationPayload(
         {
@@ -268,22 +268,6 @@ test('digital escape room accepts CS and CA students in every academic year', ()
       )
       assert.equal(result.valid, true, `${department} / ${year} must be eligible`)
     }
-  }
-})
-
-test('digital escape room rejects computer science with AI students (corrected eligibility)', () => {
-  for (const year of ['First Year', 'Second Year', 'Third Year']) {
-    const result = validateRegistrationPayload(
-      {
-        student: baseStudent({ department: CSAI, year }),
-        events: [{ id: DER.code, team: null }],
-      },
-      EVENTS_BY_CODE,
-    )
-    assert.equal(result.valid, false, `CS-AI / ${year} must be rejected for DER`)
-    assert.ok(
-      result.errors.some((e) => e.field === 'events.DIGITAL ESCAPE ROOM.eligibility'),
-    )
   }
 })
 

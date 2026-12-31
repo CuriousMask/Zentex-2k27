@@ -129,10 +129,11 @@ export const EVENTS = [
     hasTeamName: false,
     duration: '25–30 Minutes',
     venue: 'III-BCA – Classrooms A & B (First Floor)',
-    eligibleDepartmentsLabel: 'Computer Science and Applications',
+    eligibleDepartmentsLabel: 'CS, CS with AI & BCA',
     eligibleYearLabel: 'All Academic Years',
     eligibleDepartments: [
       'B.Sc Computer Science',
+      'B.Sc Computer Science with AI',
       'Computer Applications (BCA / B.Sc CA)',
     ],
     eligibleYears: ['First Year', 'Second Year', 'Third Year'],
