@@ -1,15 +1,12 @@
--- Phase 3 review: Digital Escape Room eligibility correction.
--- Approved requirement: Computer Science and Applications students only,
--- across all academic years. 'B.Sc Computer Science with AI' was carried over
--- from a broad copy and is NOT part of this event's approved eligibility,
--- so it is removed here. All other events keep their approved configuration.
+-- Digital Escape Room eligibility correction.
+-- All years of CS, CS with AI, and Computer Applications are eligible.
 
 DO $$
 DECLARE
   updated_count INTEGER;
 BEGIN
   UPDATE events
-     SET eligible_departments = '["B.Sc Computer Science","Computer Applications (BCA / B.Sc CA)"]'::jsonb,
+     SET eligible_departments = '["B.Sc Computer Science","B.Sc Computer Science with AI","Computer Applications (BCA / B.Sc CA)"]'::jsonb,
          eligible_years = '["First Year","Second Year","Third Year"]'::jsonb,
          eligible_years_by_department = '{}'::jsonb,
          updated_at = now()
