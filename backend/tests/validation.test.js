@@ -470,11 +470,15 @@ test('non-object payloads are rejected without throwing', () => {
 })
 
 test('B.Com requires a valid section (A, B, or A & F)', () => {
+  const team = {
+    teamName: 'Commerce Squad',
+    members: [{ name: 'Teammate', regno: '24BC9999', department: BCOM, year: 'Third Year', phone: '9876543211' }],
+  }
   for (const section of ['A', 'B', 'A & F']) {
     const ok = validateRegistrationPayload(
       {
         student: baseStudent({ department: BCOM, section, year: 'Third Year' }),
-        events: [{ id: NEWSNOVA.code, team: teamOf2() }],
+        events: [{ id: NEWSNOVA.code, team }],
       },
       EVENTS_BY_CODE,
     )
@@ -485,7 +489,7 @@ test('B.Com requires a valid section (A, B, or A & F)', () => {
   const missing = validateRegistrationPayload(
     {
       student: baseStudent({ department: BCOM, year: 'Third Year' }),
-      events: [{ id: NEWSNOVA.code, team: teamOf2() }],
+      events: [{ id: NEWSNOVA.code, team }],
     },
     EVENTS_BY_CODE,
   )
@@ -495,7 +499,7 @@ test('B.Com requires a valid section (A, B, or A & F)', () => {
   const invalid = validateRegistrationPayload(
     {
       student: baseStudent({ department: BCOM, section: 'C', year: 'Third Year' }),
-      events: [{ id: NEWSNOVA.code, team: teamOf2() }],
+      events: [{ id: NEWSNOVA.code, team }],
     },
     EVENTS_BY_CODE,
   )
