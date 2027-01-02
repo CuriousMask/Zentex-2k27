@@ -506,3 +506,51 @@ test('B.Com requires a valid section (A, B, or A & F)', () => {
   assert.equal(invalid.valid, false)
   assert.ok(invalid.errors.some((e) => e.field === 'student.section'))
 })
+
+test('Pixel Bloom and Memory Blitz accept Life Science courses in Third Year only', () => {
+  const lifeDepts = ['Microbiology', 'Biotechnology', 'Biochemistry', 'Life Science']
+  const yearOverrides = {
+    Microbiology: ['Third Year'],
+    Biotechnology: ['Third Year'],
+    Biochemistry: ['Third Year'],
+    'Life Science': ['Third Year'],
+  }
+  const pixelBloom = eventFixture({
+    id: 5,
+    code: 'PIXEL BLOOM',
+    slug: 'pixel-bloom',
+    name: 'PIXEL BLOOM',
+    category: 'non-technical',
+    eligibleDepartments: [CS, CSAI, CA, ...lifeDepts],
+    eligibleYearsByDepartment: yearOverrides,
+  })
+  const memoryBlitz = eventFixture({
+    id: 7,
+    code: 'MEMORY BLITZ',
+    slug: 'memory-blitz',
+    name: 'MEMORY BLITZ',
+    category: 'non-technical',
+    eligibleDepartments: [CS, CSAI, CA, ...lifeDepts],
+    eligibleYearsByDepartment: yearOverrides,
+  })
+  const byCode = new Map([
+    [pixelBloom.code, pixelBloom],
+    [memoryBlitz.code, memoryBlitz],
+  ])
+
+  for (const ev of [pixelBloom, memoryBlitz]) {
+    for (const department of lifeDepts) {
+      const ok = validateRegistrationPayload(
+        { student: baseStudent({ department, year: 'Third Year' }), events: [{ id: ev.code, team: null }] },
+        byCode,
+      )
+      assert.equal(ok.valid, true, `${ev.code} should accept ${department} Third Year`)
+
+      const bad = validateRegistrationPayload(
+        { student: baseStudent({ department, year: 'Second Year' }), events: [{ id: ev.code, team: null }] },
+        byCode,
+      )
+      assert.equal(bad.valid, false, `${ev.code} should reject ${department} Second Year`)
+    }
+  }
+})

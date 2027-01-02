@@ -11,7 +11,7 @@ ALTER TABLE registration_members
 
 UPDATE events
 SET eligible_departments = '["Computer Science", "Computer Science with AI", "Computer Application (BCA)"]'::jsonb
-WHERE code IN ('IDEA2WEB', 'CODECRAFT', 'DIGITAL ESCAPE ROOM', 'MEMORY BLITZ', 'CAMPUS CLASH');
+WHERE code IN ('IDEA2WEB', 'CODECRAFT', 'DIGITAL ESCAPE ROOM', 'CAMPUS CLASH');
 
 UPDATE events
 SET eligible_departments = '["Computer Science", "Computer Science with AI", "Computer Application (BCA)", "B.Com"]'::jsonb
@@ -21,4 +21,4 @@ UPDATE events
 SET
   eligible_departments = '["Computer Science", "Computer Science with AI", "Computer Application (BCA)", "Microbiology", "Biotechnology", "Biochemistry", "Life Science"]'::jsonb,
   eligible_years_by_department = '{"Microbiology": ["Third Year"], "Biotechnology": ["Third Year"], "Biochemistry": ["Third Year"], "Life Science": ["Third Year"]}'::jsonb
-WHERE code = 'PIXEL BLOOM';
+WHERE code IN ('PIXEL BLOOM', 'MEMORY BLITZ');

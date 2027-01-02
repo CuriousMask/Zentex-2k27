@@ -58,7 +58,14 @@ const EXPECTED = {
   'MEMORY BLITZ': {
     category: 'non-technical', feeAmount: 30, feeUnit: 'Participant',
     participationType: 'individual', minMembers: 1, maxMembers: 1, hasTeamName: false,
-    departments: [CS, CSAI, CA], years: ALL_YEARS, yearOverrides: {},
+    departments: [CS, CSAI, CA, 'Microbiology', 'Biotechnology', 'Biochemistry', LIFE],
+    years: ALL_YEARS,
+    yearOverrides: {
+      Microbiology: ['Third Year'],
+      Biotechnology: ['Third Year'],
+      Biochemistry: ['Third Year'],
+      [LIFE]: ['Third Year'],
+    },
   },
   'CAMPUS CLASH': {
     category: 'non-technical', feeAmount: 100, feeUnit: 'Squad',
