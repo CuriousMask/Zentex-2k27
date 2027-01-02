@@ -24,10 +24,6 @@ export const EVENTS_CATALOG = [
       'Computer Science',
       'Computer Science with AI',
       'Computer Application (BCA)',
-      'Microbiology',
-      'Biotechnology',
-      'Biochemistry',
-      'Life Science',
     ],
     eligibleYears: ['First Year', 'Second Year', 'Third Year'],
     eligibleYearsByDepartment: {
@@ -56,10 +52,6 @@ export const EVENTS_CATALOG = [
       'Computer Science',
       'Computer Science with AI',
       'Computer Application (BCA)',
-      'Microbiology',
-      'Biotechnology',
-      'Biochemistry',
-      'Life Science',
     ],
     eligibleYears: ['First Year', 'Second Year', 'Third Year'],
     eligibleYearsByDepartment: {
@@ -88,10 +80,6 @@ export const EVENTS_CATALOG = [
       'Computer Science',
       'Computer Science with AI',
       'Computer Application (BCA)',
-      'Microbiology',
-      'Biotechnology',
-      'Biochemistry',
-      'Life Science',
     ],
     eligibleYears: ['First Year', 'Second Year', 'Third Year'],
     eligibleYearsByDepartment: {
@@ -232,10 +220,6 @@ export const EVENTS_CATALOG = [
       'Computer Science',
       'Computer Science with AI',
       'Computer Application (BCA)',
-      'Microbiology',
-      'Biotechnology',
-      'Biochemistry',
-      'Life Science',
     ],
     eligibleYears: ['First Year', 'Second Year', 'Third Year'],
     eligibleYearsByDepartment: {
