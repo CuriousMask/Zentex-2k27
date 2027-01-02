@@ -26,12 +26,7 @@ export const EVENTS_CATALOG = [
       'Computer Application (BCA)',
     ],
     eligibleYears: ['First Year', 'Second Year', 'Third Year'],
-    eligibleYearsByDepartment: {
-      Microbiology: ['Third Year'],
-      Biotechnology: ['Third Year'],
-      Biochemistry: ['Third Year'],
-      'Life Science': ['Third Year'],
-    },
+    eligibleYearsByDepartment: {},
   },
   {
     code: 'CODECRAFT',
@@ -54,12 +49,7 @@ export const EVENTS_CATALOG = [
       'Computer Application (BCA)',
     ],
     eligibleYears: ['First Year', 'Second Year', 'Third Year'],
-    eligibleYearsByDepartment: {
-      Microbiology: ['Third Year'],
-      Biotechnology: ['Third Year'],
-      Biochemistry: ['Third Year'],
-      'Life Science': ['Third Year'],
-    },
+    eligibleYearsByDepartment: {},
   },
   {
     code: 'DIGITAL ESCAPE ROOM',
@@ -82,12 +72,7 @@ export const EVENTS_CATALOG = [
       'Computer Application (BCA)',
     ],
     eligibleYears: ['First Year', 'Second Year', 'Third Year'],
-    eligibleYearsByDepartment: {
-      Microbiology: ['Third Year'],
-      Biotechnology: ['Third Year'],
-      Biochemistry: ['Third Year'],
-      'Life Science': ['Third Year'],
-    },
+    eligibleYearsByDepartment: {},
   },
   {
     code: 'NEWSNOVA',
@@ -222,12 +207,7 @@ export const EVENTS_CATALOG = [
       'Computer Application (BCA)',
     ],
     eligibleYears: ['First Year', 'Second Year', 'Third Year'],
-    eligibleYearsByDepartment: {
-      Microbiology: ['Third Year'],
-      Biotechnology: ['Third Year'],
-      Biochemistry: ['Third Year'],
-      'Life Science': ['Third Year'],
-    },
+    eligibleYearsByDepartment: {},
   },
 ]
 
