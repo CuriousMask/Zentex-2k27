@@ -46,6 +46,7 @@ function createEmptyTeam(event) {
       name: '',
       regno: '',
       department: '',
+      section: '',
       year: '',
       phone: '',
     })),
@@ -77,6 +78,7 @@ export function RegistrationPage() {
     name: '',
     regno: '',
     department: '',
+    section: '',
     year: '',
     phone: '',
     email: '',
@@ -128,10 +130,18 @@ export function RegistrationPage() {
   }
 
   const handleStudentChange = (field, value) => {
-    const updated = { ...student, [field]: value }
+    const updated = {
+      ...student,
+      [field]: value,
+      ...(field === 'department' && value !== 'B.Com' ? { section: '' } : {}),
+    }
     setStudent(updated)
     const msg = validateStudentField(field, updated)
-    setStudentErrors((prev) => ({ ...prev, [field]: msg }))
+    setStudentErrors((prev) => ({
+      ...prev,
+      [field]: msg,
+      ...(field === 'department' && value !== 'B.Com' ? { section: '' } : {}),
+    }))
     if (step1Banner) setStep1Banner(false)
 
     // Prune any selected events that become ineligible after dept/year change

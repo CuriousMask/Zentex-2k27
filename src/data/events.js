@@ -22,9 +22,9 @@ export const EVENTS = [
     eligibleDepartmentsLabel: 'Computer Science & Computer Applications',
     eligibleYearLabel: 'I, II & III Years (All Academic Years)',
     eligibleDepartments: [
-      'B.Sc Computer Science',
-      'B.Sc Computer Science with AI',
-      'Computer Applications (BCA / B.Sc CA)',
+      'Computer Science',
+      'Computer Science with AI',
+      'Computer Application (BCA)',
     ],
     eligibleYears: ['First Year', 'Second Year', 'Third Year'],
     cardSummary:
@@ -76,9 +76,9 @@ export const EVENTS = [
     eligibleDepartmentsLabel: 'Computer Science & Computer Applications',
     eligibleYearLabel: 'I, II & III Years (All Academic Years)',
     eligibleDepartments: [
-      'B.Sc Computer Science',
-      'B.Sc Computer Science with AI',
-      'Computer Applications (BCA / B.Sc CA)',
+      'Computer Science',
+      'Computer Science with AI',
+      'Computer Application (BCA)',
     ],
     eligibleYears: ['First Year', 'Second Year', 'Third Year'],
     cardSummary:
@@ -132,9 +132,9 @@ export const EVENTS = [
     eligibleDepartmentsLabel: 'CS, CS with AI & BCA',
     eligibleYearLabel: 'All Academic Years',
     eligibleDepartments: [
-      'B.Sc Computer Science',
-      'B.Sc Computer Science with AI',
-      'Computer Applications (BCA / B.Sc CA)',
+      'Computer Science',
+      'Computer Science with AI',
+      'Computer Application (BCA)',
     ],
     eligibleYears: ['First Year', 'Second Year', 'Third Year'],
     cardSummary:
@@ -201,9 +201,9 @@ export const EVENTS = [
     eligibleDepartmentsLabel: 'Computer Science, Computer Applications & B.Com',
     eligibleYearLabel: 'I, II & III Years (CS & CA) • III Year (B.Com)',
     eligibleDepartments: [
-      'B.Sc Computer Science',
-      'B.Sc Computer Science with AI',
-      'Computer Applications (BCA / B.Sc CA)',
+      'Computer Science',
+      'Computer Science with AI',
+      'Computer Application (BCA)',
       'B.Com',
     ],
     eligibleYearsByDepartment: {
@@ -296,12 +296,18 @@ export const EVENTS = [
       'Life Science (Biochemistry, Biotechnology, Microbiology), CS & Computer Applications',
     eligibleYearLabel: 'III Year Only (Life Science) • I, II & III Years (CS & CA)',
     eligibleDepartments: [
-      'B.Sc Computer Science',
-      'B.Sc Computer Science with AI',
-      'Computer Applications (BCA / B.Sc CA)',
+      'Computer Science',
+      'Computer Science with AI',
+      'Computer Application (BCA)',
+      'Microbiology',
+      'Biotechnology',
+      'Biochemistry',
       'Life Science',
     ],
     eligibleYearsByDepartment: {
+      Microbiology: ['Third Year'],
+      Biotechnology: ['Third Year'],
+      Biochemistry: ['Third Year'],
       'Life Science': ['Third Year'],
     },
     eligibleYears: ['First Year', 'Second Year', 'Third Year'],
@@ -354,9 +360,9 @@ export const EVENTS = [
     eligibleDepartmentsLabel: 'B.Com, Computer Science & Computer Applications',
     eligibleYearLabel: 'III Year (B.Com) • I, II & III Years (CS & CA)',
     eligibleDepartments: [
-      'B.Sc Computer Science',
-      'B.Sc Computer Science with AI',
-      'Computer Applications (BCA / B.Sc CA)',
+      'Computer Science',
+      'Computer Science with AI',
+      'Computer Application (BCA)',
       'B.Com',
     ],
     eligibleYearsByDepartment: {
@@ -410,9 +416,9 @@ export const EVENTS = [
     eligibleDepartmentsLabel: 'Computer Science & Computer Applications',
     eligibleYearLabel: 'I, II & III Years (All Academic Years)',
     eligibleDepartments: [
-      'B.Sc Computer Science',
-      'B.Sc Computer Science with AI',
-      'Computer Applications (BCA / B.Sc CA)',
+      'Computer Science',
+      'Computer Science with AI',
+      'Computer Application (BCA)',
     ],
     eligibleYears: ['First Year', 'Second Year', 'Third Year'],
     cardSummary:
@@ -465,9 +471,9 @@ export const EVENTS = [
     eligibleDepartmentsLabel: 'All Computer Science-related departments',
     eligibleYearLabel: 'All Years',
     eligibleDepartments: [
-      'B.Sc Computer Science',
-      'B.Sc Computer Science with AI',
-      'Computer Applications (BCA / B.Sc CA)',
+      'Computer Science',
+      'Computer Science with AI',
+      'Computer Application (BCA)',
     ],
     eligibleYears: ['First Year', 'Second Year', 'Third Year'],
     paymentNotice:

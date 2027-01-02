@@ -13,6 +13,10 @@ export function validateStudentField(field, student) {
   if (field === 'department') {
     return student.department ? '' : 'Select your department.'
   }
+  if (field === 'section') {
+    if (student.department !== 'B.Com') return ''
+    return student.section ? '' : 'Select your B.Com section.'
+  }
   if (field === 'year') {
     return student.year ? '' : 'Select your academic year.'
   }
@@ -29,7 +33,7 @@ export function validateStudentField(field, student) {
 }
 
 export function validateAllStudentFields(student) {
-  const fields = ['name', 'regno', 'department', 'year', 'phone', 'email']
+  const fields = ['name', 'regno', 'department', 'section', 'year', 'phone', 'email']
   const errors = {}
   let valid = true
   for (const field of fields) {

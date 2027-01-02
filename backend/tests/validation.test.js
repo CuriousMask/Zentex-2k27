@@ -4,9 +4,9 @@ import {
   validateRegistrationPayload,
 } from '../src/validation/registrationValidation.js'
 
-const CS = 'B.Sc Computer Science'
-const CSAI = 'B.Sc Computer Science with AI'
-const CA = 'Computer Applications (BCA / B.Sc CA)'
+const CS = 'Computer Science'
+const CSAI = 'Computer Science with AI'
+const CA = 'Computer Application (BCA)'
 const BCOM = 'B.Com'
 
 function eventFixture(overrides = {}) {
@@ -467,4 +467,38 @@ test('non-object payloads are rejected without throwing', () => {
     assert.equal(result.valid, false)
     assert.ok(result.errors.length >= 1)
   }
+})
+
+test('B.Com requires a valid section (A, B, or A & F)', () => {
+  for (const section of ['A', 'B', 'A & F']) {
+    const ok = validateRegistrationPayload(
+      {
+        student: baseStudent({ department: BCOM, section, year: 'Third Year' }),
+        events: [{ id: NEWSNOVA.code, team: teamOf2() }],
+      },
+      EVENTS_BY_CODE,
+    )
+    assert.equal(ok.valid, true, `Expected B.Com section ${section} to be valid`)
+    assert.equal(ok.normalized.student.section, section)
+  }
+
+  const missing = validateRegistrationPayload(
+    {
+      student: baseStudent({ department: BCOM, year: 'Third Year' }),
+      events: [{ id: NEWSNOVA.code, team: teamOf2() }],
+    },
+    EVENTS_BY_CODE,
+  )
+  assert.equal(missing.valid, false)
+  assert.ok(missing.errors.some((e) => e.field === 'student.section'))
+
+  const invalid = validateRegistrationPayload(
+    {
+      student: baseStudent({ department: BCOM, section: 'C', year: 'Third Year' }),
+      events: [{ id: NEWSNOVA.code, team: teamOf2() }],
+    },
+    EVENTS_BY_CODE,
+  )
+  assert.equal(invalid.valid, false)
+  assert.ok(invalid.errors.some((e) => e.field === 'student.section'))
 })

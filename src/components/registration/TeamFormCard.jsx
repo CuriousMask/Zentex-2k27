@@ -1,4 +1,4 @@
-import { ACADEMIC_YEARS, DEPARTMENTS } from '../../data/siteConfig.js'
+import { ACADEMIC_YEARS, BCOM_SECTIONS, DEPARTMENTS } from '../../data/siteConfig.js'
 import { getInputClasses } from '../../utils/formStyles.js'
 import { NoticeBanner } from '../ui/NoticeBanner.jsx'
 
@@ -229,6 +229,28 @@ export function TeamFormCard({
                     </select>
                   </label>
 
+                  {m.department === 'B.Com' && (
+                    <label className="flex flex-col gap-gutter-xs">
+                      <span className="font-label text-label-sm text-on-surface">
+                        Section *
+                      </span>
+                      <select
+                        value={m.section || ''}
+                        onChange={(e) =>
+                          onChangeMemberField(event.id, idx, 'section', e.target.value)
+                        }
+                        className={getInputClasses(false, 'text-body-sm px-gutter-md py-gutter-sm')}
+                      >
+                        <option value="">Select section</option>
+                        {BCOM_SECTIONS.map((sec) => (
+                          <option key={sec} value={sec}>
+                            {sec}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+
                   <label className="flex flex-col gap-gutter-xs">
                     <span className="font-label text-label-sm text-on-surface">
                       Academic Year *
@@ -248,6 +270,28 @@ export function TeamFormCard({
                       ))}
                     </select>
                   </label>
+
+                  {m.department === 'B.Com' && (
+                    <label className="flex flex-col gap-gutter-xs">
+                      <span className="font-label text-label-sm text-on-surface">
+                        Section *
+                      </span>
+                      <select
+                        value={m.section || ''}
+                        onChange={(e) =>
+                          onChangeMemberField(event.id, idx, 'section', e.target.value)
+                        }
+                        className={getInputClasses(false, 'text-body-sm px-gutter-md py-gutter-sm')}
+                      >
+                        <option value="">Select section</option>
+                        {BCOM_SECTIONS.map((sec) => (
+                          <option key={sec} value={sec}>
+                            {sec}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
 
                   <label className="flex flex-col gap-gutter-xs md:col-span-2">
                     <span className="font-label text-label-sm text-on-surface">

@@ -1,5 +1,6 @@
 import {
   ACADEMIC_YEARS,
+  BCOM_SECTIONS,
   DEPARTMENTS,
   EMAIL_PATTERN,
   GAME_UID_PATTERN,
@@ -46,6 +47,14 @@ function validateStudent(student, errors) {
     addError(errors, 'student.department', 'Select a valid department.')
   }
 
+  let section = null
+  if (student?.department === 'B.Com') {
+    section = (student?.section ?? '').trim()
+    if (!BCOM_SECTIONS.includes(section)) {
+      addError(errors, 'student.section', 'Select a valid B.Com section.')
+    }
+  }
+
   if (!ACADEMIC_YEARS.includes(student?.year ?? '')) {
     addError(errors, 'student.year', 'Select a valid academic year.')
   }
@@ -68,6 +77,7 @@ function validateStudent(student, errors) {
     name,
     regno,
     department: student?.department ?? '',
+    section,
     academicYear: student?.year ?? '',
     year: student?.year ?? '',
     phone,

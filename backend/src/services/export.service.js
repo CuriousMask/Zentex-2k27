@@ -117,7 +117,7 @@ async function fetchExportRows(filters, queryFn) {
     `SELECT r.id, r.status, r.total_fee, r.created_at,
             r.verification_note, r.verified_at,
             s.full_name, s.register_number, s.college_email, s.phone,
-            s.department, s.academic_year,
+            s.department, s.section, s.academic_year,
             a.username AS verified_by,
             (SELECT string_agg(e_l.code, ', ' ORDER BY e_l.id)
                FROM registration_events re_l
@@ -183,6 +183,7 @@ function buildWorkbook({ registrations, eventRows, memberRows }) {
     { header: 'Email', key: 'college_email', width: 32 },
     { header: 'Phone', key: 'phone', width: 14 },
     { header: 'Department', key: 'department', width: 42 },
+    { header: 'Section', key: 'section', width: 12 },
     { header: 'Academic Year', key: 'academic_year', width: 15 },
     { header: 'Registration Date', key: 'created_at', width: 22 },
     { header: 'Status', key: 'status', width: 12 },
@@ -211,6 +212,7 @@ function buildWorkbook({ registrations, eventRows, memberRows }) {
       college_email: sanitizeCell(reg.college_email),
       phone: sanitizeCell(reg.phone),
       department: sanitizeCell(reg.department),
+      section: sanitizeCell(reg.section ?? ''),
       academic_year: sanitizeCell(reg.academic_year),
       created_at: sanitizeCell(formatDate(reg.created_at)),
       status: sanitizeCell(reg.status),

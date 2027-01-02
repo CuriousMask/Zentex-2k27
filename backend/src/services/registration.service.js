@@ -148,11 +148,12 @@ export async function createRegistration(payload, { poolProvider = {} } = {}) {
 
     const studentResult = await client.query(
       `INSERT INTO students
-         (full_name, register_number, department, academic_year, phone, college_email)
-       VALUES ($1, $2, $3, $4, $5, $6)
+         (full_name, register_number, department, section, academic_year, phone, college_email)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        ON CONFLICT (register_number) DO UPDATE SET
          full_name = EXCLUDED.full_name,
          department = EXCLUDED.department,
+         section = EXCLUDED.section,
          academic_year = EXCLUDED.academic_year,
          phone = EXCLUDED.phone,
          college_email = EXCLUDED.college_email,
@@ -162,6 +163,7 @@ export async function createRegistration(payload, { poolProvider = {} } = {}) {
         normalized.student.name,
         normalized.student.regno,
         normalized.student.department,
+        normalized.student.section ?? null,
         normalized.student.academicYear,
         normalized.student.phone,
         normalized.student.email,

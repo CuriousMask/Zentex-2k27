@@ -6,11 +6,11 @@ import { EVENTS_CATALOG, EVENTS_CATALOG_SIZE } from '../src/data/eventsCatalog.j
  * Approved eligibility snapshot for all 8 ZENTEX 2K27 events.
  * Digital Escape Room: Computer Science and Applications only (no CS-AI),
  * all academic years. Every other event keeps its approved configuration,
- * including the explicitly approved 'B.Sc Computer Science with AI' entries.
+ * including the explicitly approved 'Computer Science with AI' entries.
  */
-const CS = 'B.Sc Computer Science'
-const CSAI = 'B.Sc Computer Science with AI'
-const CA = 'Computer Applications (BCA / B.Sc CA)'
+const CS = 'Computer Science'
+const CSAI = 'Computer Science with AI'
+const CA = 'Computer Application (BCA)'
 const BCOM = 'B.Com'
 const LIFE = 'Life Science'
 const ALL_YEARS = ['First Year', 'Second Year', 'Third Year']
@@ -40,8 +40,14 @@ const EXPECTED = {
   'PIXEL BLOOM': {
     category: 'non-technical', feeAmount: 30, feeUnit: 'Participant',
     participationType: 'individual', minMembers: 1, maxMembers: 1, hasTeamName: false,
-    departments: [CS, CSAI, CA, LIFE], years: ALL_YEARS,
-    yearOverrides: { [LIFE]: ['Third Year'] },
+    departments: [CS, CSAI, CA, 'Microbiology', 'Biotechnology', 'Biochemistry', LIFE],
+    years: ALL_YEARS,
+    yearOverrides: {
+      Microbiology: ['Third Year'],
+      Biotechnology: ['Third Year'],
+      Biochemistry: ['Third Year'],
+      [LIFE]: ['Third Year'],
+    },
   },
   'AD FUSION': {
     category: 'non-technical', feeAmount: 100, feeUnit: 'Team',

@@ -1,4 +1,9 @@
-import { ACADEMIC_YEARS, DEPARTMENTS, SITE_CONFIG } from '../../data/siteConfig.js'
+import {
+  ACADEMIC_YEARS,
+  BCOM_SECTIONS,
+  DEPARTMENTS,
+  SITE_CONFIG,
+} from '../../data/siteConfig.js'
 import { Button } from '../ui/Button.jsx'
 import { FormField } from '../ui/FormField.jsx'
 import { getInputClasses } from '../../utils/formStyles.js'
@@ -80,6 +85,29 @@ export function Step1StudentInfo({
             ))}
           </select>
         </FormField>
+
+        {student.department === 'B.Com' && (
+          <FormField
+            id="input-section"
+            label="Section"
+            required
+            error={errors.section}
+          >
+            <select
+              id="input-section"
+              value={student.section || ''}
+              onChange={(e) => onChange('section', e.target.value)}
+              className={getInputClasses(Boolean(errors.section))}
+            >
+              <option value="">Select B.Com section</option>
+              {BCOM_SECTIONS.map((sec) => (
+                <option key={sec} value={sec}>
+                  {sec}
+                </option>
+              ))}
+            </select>
+          </FormField>
+        )}
 
         <FormField
           id="input-year"

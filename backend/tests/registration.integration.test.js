@@ -13,7 +13,7 @@ import { HttpError } from '../src/utils/httpError.js'
  *   afterwards (registrations cascade), so no fake data persists.
  */
 
-const CS = 'B.Sc Computer Science'
+const CS = 'Computer Science'
 const TEST_REGNO_PREFIX = 'TST'
 
 let dbAvailable = false
@@ -445,21 +445,21 @@ test('database digital escape room eligibility includes CS, CS-AI, and CA', asyn
     )
     assert.equal(rows.length, 1)
     assert.deepEqual(rows[0].eligible_departments, [
-      'B.Sc Computer Science',
-      'B.Sc Computer Science with AI',
-      'Computer Applications (BCA / B.Sc CA)',
+      'Computer Science',
+      'Computer Science with AI',
+      'Computer Application (BCA)',
     ])
     assert.deepEqual(rows[0].eligible_years, ['First Year', 'Second Year', 'Third Year'])
     assert.deepEqual(rows[0].eligible_years_by_department, {})
 
     const created = await createRegistration({
-      student: studentFixture('derai', { department: 'B.Sc Computer Science with AI' }),
+      student: studentFixture('derai', { department: 'Computer Science with AI' }),
       events: [DER_ENTRY],
     })
     assert.ok(created.registrationId)
 
     const accepted = await createRegistration({
-      student: studentFixture('derca', { department: 'Computer Applications (BCA / B.Sc CA)' }),
+      student: studentFixture('derca', { department: 'Computer Application (BCA)' }),
       events: [DER_ENTRY],
     })
     assert.equal(accepted.status, 'pending')

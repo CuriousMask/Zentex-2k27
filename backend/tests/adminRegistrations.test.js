@@ -33,8 +33,8 @@ import { HttpError } from '../src/utils/httpError.js'
  * prefixes and is removed afterwards.
  */
 
-const CS = 'B.Sc Computer Science'
-const CA = 'Computer Applications (BCA / B.Sc CA)'
+const CS = 'Computer Science'
+const CA = 'Computer Application (BCA)'
 // Distinct namespace from the registration integration suite (TST%): node:test
 // runs files concurrently, so each DB-backed suite must clean only its own rows.
 const STUDENT_PREFIX = 'TSA'

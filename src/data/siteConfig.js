@@ -55,12 +55,16 @@ export const SITE_CONFIG = {
 }
 
 export const DEPARTMENTS = [
-  'B.Sc Computer Science',
-  'B.Sc Computer Science with AI',
-  'Computer Applications (BCA / B.Sc CA)',
-  'B.Com',
+  'Computer Science',
+  'Computer Science with AI',
+  'Computer Application (BCA)',
+  'Microbiology',
+  'Biotechnology',
+  'Biochemistry',
   'Life Science',
-  'Other Department',
+  'B.Com',
 ]
+
+export const BCOM_SECTIONS = ['A', 'B', 'A & F']
 
 export const ACADEMIC_YEARS = ['First Year', 'Second Year', 'Third Year']
